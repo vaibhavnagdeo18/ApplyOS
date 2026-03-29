@@ -1,0 +1,72 @@
+import io
+import logging
+from fastapi import APIRouter, UploadFile, File, HTTPException
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+
+def _extract_text(file_bytes: bytes, filename: str, content_type: str) -> str:
+    """Extract plain text from PDF, DOCX, or TXT file bytes."""
+    fname = (filename or "").lower()
+    ctype = (content_type or "").lower()
+
+    if fname.endswith(".pdf") or "pdf" in ctype:
+        try:
+            import pdfplumber
+            with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
+                pages = [p.extract_text() or "" for p in pdf.pages]
+            return "\n".join(pages)
+        except ImportError:
+            raise HTTPException(status_code=500, detail="pdfplumber not installed. Run: pip install pdfplumber")
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"PDF parse error: {e}")
+
+    if fname.endswith(".docx") or "word" in ctype or "officedocument" in ctype:
+        try:
+            import docx as python_docx
+            doc = python_docx.Document(io.BytesIO(file_bytes))
+            return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+        except ImportError:
+            raise HTTPException(status_code=500, detail="python-docx not installed. Run: pip install python-docx")
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"DOCX parse error: {e}")
+
+    if fname.endswith(".txt") or "text/plain" in ctype:
+        return file_bytes.decode("utf-8", errors="replace")
+
+    raise HTTPException(
+        status_code=400,
+        detail="Unsupported file type. Please upload a PDF, DOCX, or TXT file."
+    )
+
+
+@router.post("/parse-resume")
+async def parse_resume(file: UploadFile = File(...)):
+    """
+    Upload a resume (PDF / DOCX / TXT) and get back a structured UserProfile JSON.
+    The frontend merges this into the profile form to auto-fill fields.
+    """
+    from llm import parse_resume_to_profile
+
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided.")
+
+    file_bytes = await file.read()
+    if len(file_bytes) > 6 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large. Max 6 MB.")
+
+    text = _extract_text(file_bytes, file.filename, file.content_type or "")
+    if not text.strip():
+        raise HTTPException(status_code=400, detail="Could not extract text from file. Is it a scanned image PDF?")
+
+    logger.info(f"Parsing resume: {file.filename}, {len(text)} chars extracted")
+    profile = parse_resume_to_profile(text)
+
+    if not profile:
+        raise HTTPException(status_code=500, detail="Gemini failed to parse the resume. Check GOOGLE_API_KEY.")
+
+    return {
+        "profile": profile,
+        "chars_extracted": len(text),
+    }
