@@ -183,15 +183,25 @@ class InternShalaPlatform(JobPlatform):
         return self.base_url
 
     def browse_goal(self, roles: str, location: str, profile: dict) -> str:
+        keyword_slug = roles.lower().replace(' ', '-')
         return f"""
     You are a job search agent on Internshala (India's internship platform).
     Internshala does NOT require login to VIEW listings. Never log in.
 
-    Step 1: Navigate to: https://internshala.com/internships/keywords-{roles.lower().replace(' ', '-')}/
-    Step 2: Wait for the internship listing cards to load on the page.
-    Step 3: DO NOT click into individual cards. Read ALL data directly from the listing cards visible on the page.
+    GOAL: Find internships specifically for '{roles}'. Do NOT collect generic or unrelated listings.
+
+    Step 1: Navigate to: https://internshala.com/internships/keywords-{keyword_slug}/
+    Step 2: Wait for the page to load fully.
+            IMPORTANT — If the page redirected to the Internshala homepage OR shows listings
+            unrelated to '{roles}' (e.g. finance, sales, CA when you searched for ML):
+            - Go to https://internshala.com/internships/
+            - Find the search box at the top of the page
+            - Type '{roles}' in the search box and press Enter
+            - Wait for the filtered results to load
+    Step 3: Verify that the listings shown are relevant to '{roles}'. If they are not, repeat Step 2.
+    Step 4: DO NOT click into individual cards. Read ALL data directly from the listing cards visible.
             Each card shows: title, company, location, stipend, skills/tags.
-    Step 4: Collect exactly 5 listings from the cards. If a popup appears, close it — never log in.
+    Step 5: Collect exactly 5 listings that are relevant to '{roles}'. If a popup appears, close it — never log in.
 
     FINAL STEP: Return the 5 listings as a valid JSON array:
     [
