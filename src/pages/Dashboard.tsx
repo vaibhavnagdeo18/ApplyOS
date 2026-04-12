@@ -128,6 +128,9 @@ export function Dashboard() {
 
   // Extension detection
   const [extensionInstalled, setExtensionInstalled] = useState<boolean | null>(null)
+  const [extPopupDismissed, setExtPopupDismissed] = useState(
+    () => !!localStorage.getItem("applyos_ext_popup_dismissed")
+  )
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -535,14 +538,31 @@ export function Dashboard() {
     <div className="min-h-screen" style={{ background: "#050505" }}>
       <Navbar />
 
-      {/* Extension install banner — link shown only when store URL is available */}
-      {extensionInstalled === false && (
-        <div className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-3 px-4 py-2.5"
-          style={{ background: "rgba(255,90,31,0.92)", backdropFilter: "blur(8px)" }}>
-          <span style={{ fontSize: 16 }}>🧩</span>
-          <span className="text-white text-sm font-medium">
-            Chrome Extension coming soon — agent will open job pages for manual apply in the meantime.
-          </span>
+      {/* Extension popup card — bottom-right, dismissible */}
+      {extensionInstalled === false && !extPopupDismissed && (
+        <div className="fixed bottom-6 right-6 z-50 w-72 rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+          style={{ background: "rgba(18,18,18,0.95)", backdropFilter: "blur(16px)" }}>
+          <div className="p-4">
+            <div className="flex items-start justify-between gap-3 mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🧩</span>
+                <span className="text-white font-semibold text-sm">Chrome Extension</span>
+              </div>
+              <button
+                onClick={() => {
+                  setExtPopupDismissed(true)
+                  localStorage.setItem("applyos_ext_popup_dismissed", "1")
+                }}
+                className="text-white/40 hover:text-white/80 transition-colors text-lg leading-none mt-0.5"
+              >
+                ×
+              </button>
+            </div>
+            <p className="text-white/60 text-xs leading-relaxed">
+              Coming soon — the extension will open job pages automatically for manual apply. Agent is running in the meantime.
+            </p>
+          </div>
+          <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, #FF5A1F, #ff8a5c)" }} />
         </div>
       )}
 
