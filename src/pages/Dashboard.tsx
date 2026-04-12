@@ -275,6 +275,13 @@ export function Dashboard() {
         if (data.jobsFound !== undefined)
           setRunStats({ sent: data.applicationsSent || 0, flagged: data.applicationsFlagged || 0, skipped: data.applicationsSkipped || 0, found: data.jobsFound || 0 })
 
+        if (data.status === "not_found") {
+          setError("Run session expired — the server was restarted mid-run. Please try again.")
+          setIsRunning(false)
+          stopPolling()
+          return
+        }
+
         const done = data.status === "completed" || data.status === "failed" ||
           data.status?.includes("limit") || data.status?.includes("paused")
 
