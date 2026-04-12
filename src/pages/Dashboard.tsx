@@ -528,23 +528,14 @@ export function Dashboard() {
     <div className="min-h-screen" style={{ background: "#050505" }}>
       <Navbar />
 
-      {/* Extension install banner */}
+      {/* Extension install banner — link shown only when store URL is available */}
       {extensionInstalled === false && (
         <div className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-3 px-4 py-2.5"
           style={{ background: "rgba(255,90,31,0.92)", backdropFilter: "blur(8px)" }}>
           <span style={{ fontSize: 16 }}>🧩</span>
           <span className="text-white text-sm font-medium">
-            ApplyOS needs its Chrome Extension to autofill applications.
+            Chrome Extension coming soon — agent will open job pages for manual apply in the meantime.
           </span>
-          <a
-            href="https://chrome.google.com/webstore/detail/applyos"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 rounded-md px-3 py-1 text-xs font-bold"
-            style={{ background: "#fff", color: "#FF5A1F" }}
-          >
-            Install Extension →
-          </a>
         </div>
       )}
 
