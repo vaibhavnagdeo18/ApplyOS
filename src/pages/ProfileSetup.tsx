@@ -176,15 +176,15 @@ export default function ProfileSetup() {
       const updates: Partial<ProfileData> = {};
       const strFields = ["fullName","college","degree","graduationYear","cgpa","city","linkedin","github","portfolio","experienceLevel","experienceDesc","resumeSummary"] as const;
       for (const f of strFields) {
-        if (parsed[f] && !profileData[f]) { (updates as Record<string, unknown>)[f] = parsed[f]; filled++; }
+        if (parsed[f]) { (updates as Record<string, unknown>)[f] = parsed[f]; filled++; }
       }
       const listFields = ["skills","certifications","targetRoles"] as const;
       for (const f of listFields) {
-        if (Array.isArray(parsed[f]) && (parsed[f] as unknown[]).length && !profileData[f].length) {
+        if (Array.isArray(parsed[f]) && (parsed[f] as unknown[]).length) {
           (updates as Record<string, unknown>)[f] = parsed[f]; filled++;
         }
       }
-      if (Array.isArray(parsed.projects) && parsed.projects.length && !profileData.projects.length) {
+      if (Array.isArray(parsed.projects) && parsed.projects.length) {
         updates.projects = parsed.projects as ProfileData["projects"]; filled++;
       }
       setProfileData(prev => ({ ...prev, ...updates }));
