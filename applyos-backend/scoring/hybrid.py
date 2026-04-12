@@ -159,6 +159,7 @@ def score_job_hybrid(job: dict, profile: dict, user_id: str = "") -> dict:
     combined_match = list({*llm_data.get("match_skills", []), *[s for s in overlap]})
 
     # ── Layer 4: User preference boost/penalty ─────────────────────────────
+
     boost = 0
 
     # 4a. Explicit preferred companies from profile
@@ -189,7 +190,17 @@ def score_job_hybrid(job: dict, profile: dict, user_id: str = "") -> dict:
             pass  # never let preference learning break the scorer
 
     final_score = skill_score + semantic_score + boost
-    reason = llm_data.get("reason") or f"{len(overlap)} skill(s) matched"
+
+    raw_reason = llm_data.get("reason") or ""
+    _error_phrases = ("scoring failed", "scoring unavailable", "ai scoring unavailable", "unavailable")
+    if semantic_score == 0 or not raw_reason or any(p in raw_reason.lower() for p in _error_phrases):
+        # LLM didn't contribute — build a plain skill-match reason instead
+        if overlap:
+            reason = f"{len(overlap)} skill(s) matched: {', '.join(list(overlap)[:4])}"
+        else:
+            reason = "No direct skill overlap — low relevance for this role"
+    else:
+        reason = raw_reason
 
     breakdown = {
         "skill_match": skill_score,
