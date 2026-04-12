@@ -252,8 +252,8 @@ export default function ProfileSetup() {
         style={{ background: "rgba(255,90,31,0.06)" }} />
       <Navbar />
 
-      <div className="relative z-10 pt-24 pb-16">
-        <div className="max-w-2xl mx-auto px-6">
+      <div className="relative z-10 pt-20 sm:pt-24 pb-16">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6">
           
           {currentStep < 5 && (
             <div className="flex items-center justify-between mb-8">
@@ -278,7 +278,7 @@ export default function ProfileSetup() {
                     >
                       {isCompleted ? <Check size={16} /> : <span className="font-mono text-sm">{stepNum}</span>}
                     </div>
-                    <span className={`mt-2 font-mono text-xs uppercase tracking-widest ${
+                    <span className={`mt-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest hidden sm:block ${
                       isActive ? 'text-[#FF5A1F]' : isCompleted ? 'text-white/60' : 'text-white/25'
                     }`}>
                       {label}

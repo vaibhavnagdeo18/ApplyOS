@@ -584,76 +584,78 @@ export function Dashboard() {
         </>
       )}
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 pt-24 pb-16">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24 pb-16">
 
         {/* ── Header ── */}
-        <div className="mb-6 flex items-start justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 mb-4">
-              <span className="relative flex h-2 w-2 flex-shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5A1F] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF5A1F]" />
-              </span>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-white/60">Live Orchestration</span>
+        <div className="mb-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 mb-3">
+                <span className="relative flex h-2 w-2 flex-shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5A1F] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF5A1F]" />
+                </span>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-white/60">Live Orchestration</span>
+              </div>
+              <h1 className="font-display font-900 text-2xl sm:text-4xl uppercase text-white mb-1">
+                Agent{" "}
+                <span className="bg-gradient-to-r from-[#FF5A1F] to-[#ffcd75] bg-clip-text text-transparent">
+                  Dashboard
+                </span>
+              </h1>
+              <p className="font-body text-xs sm:text-sm text-white/40 truncate">
+                {profile?.fullName
+                  ? `${profile.fullName} · ${profile.skills?.slice(0, 3).join(", ") || "complete your profile"}`
+                  : "Monitor your agent in real-time."}
+              </p>
+              <div className="mt-2">
+                <TierBadge
+                  userId={userId}
+                  appsUsedThisMonth={allTimeStats.appliedTotal + runStats.sent}
+                  onUpgradeClick={() => window.open("/upgrade", "_blank")}
+                />
+              </div>
             </div>
-            <h1 className="font-display font-900 text-4xl uppercase text-white mb-1">
-              Agent{" "}
-              <span className="bg-gradient-to-r from-[#FF5A1F] to-[#ffcd75] bg-clip-text text-transparent">
-                Dashboard
-              </span>
-            </h1>
-            <p className="font-body text-sm text-white/40">
-              {profile?.fullName
-                ? `${profile.fullName} · ${profile.skills?.slice(0, 3).join(", ") || "complete your profile"}`
-                : "Monitor your agent in real-time."}
-            </p>
-            <div className="mt-2">
-              <TierBadge
-                userId={userId}
-                appsUsedThisMonth={allTimeStats.appliedTotal + runStats.sent}
-                onUpgradeClick={() => window.open("/upgrade", "_blank")}
-              />
+            <div className="flex flex-wrap gap-2 justify-end shrink-0">
+              <button
+                onClick={() => navigate("/applications")}
+                className="flex items-center gap-1.5 font-mono text-xs text-white/40 rounded-lg px-3 py-2 hover:text-white/70 transition-colors"
+                style={{ border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }}
+              >
+                <History size={12} />
+                <span className="hidden sm:inline">History</span>
+              </button>
+              {flaggedCount > 0 && (
+                <button
+                  onClick={() => navigate("/flagged")}
+                  className="flex items-center gap-1.5 font-mono text-xs text-amber-400 rounded-lg px-3 py-2 hover:bg-amber-500/10 transition-colors"
+                  style={{ border: "1px solid rgba(245,158,11,0.25)" }}
+                >
+                  <AlertTriangle size={12} />
+                  {flaggedCount} Flagged
+                </button>
+              )}
+              <button
+                onClick={() => setShowControls(true)}
+                className="flex items-center gap-1.5 font-mono text-xs rounded-lg px-3 py-2 transition-colors"
+                style={controls.paused
+                  ? { border: "1px solid rgba(245,158,11,0.3)", background: "rgba(245,158,11,0.08)", color: "#fbbf24" }
+                  : { border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.4)" }}
+              >
+                {controls.paused ? <Pause size={12} /> : <Sliders size={12} />}
+                {controls.paused ? "PAUSED" : "Controls"}
+              </button>
+              {!profile && (
+                <button
+                  onClick={() => navigate("/profile/setup")}
+                  className="flex items-center gap-2 font-mono text-xs text-[#FF5A1F] rounded-lg px-3 py-2 hover:bg-[#FF5A1F]/10 transition-colors"
+                  style={{ border: "1px solid rgba(255,90,31,0.3)" }}
+                >
+                  <User size={12} />
+                  <span className="hidden sm:inline">Set Up Profile</span>
+                </button>
+              )}
             </div>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => navigate("/applications")}
-              className="flex items-center gap-1.5 font-mono text-xs text-white/40 rounded-lg px-3 py-2 hover:text-white/70 transition-colors"
-              style={{ border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }}
-            >
-              <History size={12} />
-              History
-            </button>
-            {flaggedCount > 0 && (
-              <button
-                onClick={() => navigate("/flagged")}
-                className="flex items-center gap-1.5 font-mono text-xs text-amber-400 rounded-lg px-3 py-2 hover:bg-amber-500/10 transition-colors"
-                style={{ border: "1px solid rgba(245,158,11,0.25)" }}
-              >
-                <AlertTriangle size={12} />
-                {flaggedCount} Flagged
-              </button>
-            )}
-            <button
-              onClick={() => setShowControls(true)}
-              className="flex items-center gap-1.5 font-mono text-xs rounded-lg px-3 py-2 transition-colors"
-              style={controls.paused
-                ? { border: "1px solid rgba(245,158,11,0.3)", background: "rgba(245,158,11,0.08)", color: "#fbbf24" }
-                : { border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.4)" }}
-            >
-              {controls.paused ? <Pause size={12} /> : <Sliders size={12} />}
-              {controls.paused ? "PAUSED" : "Controls"}
-            </button>
-            {!profile && (
-              <button
-                onClick={() => navigate("/profile/setup")}
-                className="flex items-center gap-2 font-mono text-xs text-[#FF5A1F] rounded-lg px-3 py-2 hover:bg-[#FF5A1F]/10 transition-colors"
-                style={{ border: "1px solid rgba(255,90,31,0.3)" }}
-              >
-                <User size={12} />
-                Set Up Profile
-              </button>
-            )}
           </div>
         </div>
 
@@ -814,7 +816,7 @@ export function Dashboard() {
             ) : null}
 
             {/* Controls quick-summary */}
-            <div className="mb-4 flex items-center gap-3 text-[10px] font-mono text-white/30">
+            <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-3 text-[10px] font-mono text-white/30">
               <span>Threshold: <span className="text-[#FF5A1F]">{controls.confidence_threshold}</span></span>
               <span>·</span>
               <span>Daily limit: <span className="text-[#FF5A1F]">{controls.daily_limit}</span></span>
@@ -976,7 +978,7 @@ export function Dashboard() {
                   </p>
                 </div>
                 {/* Progress steps */}
-                <div className="flex items-center gap-2 text-[10px] font-mono text-white/25">
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-mono text-white/25">
                   <span className={elapsed > 0 ? "text-[#FF5A1F]" : ""}>① Launch</span>
                   <span>→</span>
                   <span className={elapsed > 15 ? "text-[#FF5A1F]" : ""}>② Navigate</span>

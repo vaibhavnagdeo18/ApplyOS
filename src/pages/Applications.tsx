@@ -524,15 +524,15 @@ export function Applications() {
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full pointer-events-none blur-[140px] z-0"
         style={{ background: "rgba(255,90,31,0.05)" }} />
       <Navbar />
-      <div className="relative z-10 max-w-5xl mx-auto px-6 pt-24 pb-16">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24 pb-16">
 
         {/* Header */}
-        <div className="mb-8 flex items-start justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 mb-4">
+        <div className="mb-8 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 mb-3">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-white/60">Application History</span>
             </div>
-            <h1 className="font-display font-900 text-4xl uppercase text-white mb-1">
+            <h1 className="font-display font-900 text-2xl sm:text-4xl uppercase text-white mb-1">
               Appli<span className="bg-gradient-to-r from-[#FF5A1F] to-[#ffcd75] bg-clip-text text-transparent">cations</span>
             </h1>
             <p className="font-mono text-sm text-white/40">

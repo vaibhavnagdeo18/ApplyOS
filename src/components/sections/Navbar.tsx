@@ -40,7 +40,7 @@ export function Navbar() {
   const links = isAuthed ? authedLinks : publicLinks
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 px-8 pt-4 transition-all duration-300 ${navBg}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 px-4 md:px-8 pt-4 transition-all duration-300 ${navBg}`}>
       {/* Desktop */}
       <div className="hidden md:grid items-center max-w-7xl mx-auto" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
         {/* Logo — left edge */}
