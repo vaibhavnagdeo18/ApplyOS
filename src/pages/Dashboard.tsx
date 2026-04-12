@@ -428,7 +428,7 @@ export function Dashboard() {
   // ── AI generation ─────────────────────────────────────────────────────────
 
   const handleGenerateCL = async (job: JobListing) => {
-    if (!profile) return
+    if (!profile) { navigate("/profile/setup"); return }
     const key = job.url || job.title
     setGeneratingCL(key)
     try {
@@ -436,12 +436,12 @@ export function Dashboard() {
       if (!res.ok) throw new Error((await res.json()).detail || "Failed")
       const data = await res.json()
       setCoverLetters(p => ({ ...p, [key]: data.letter }))
-    } catch (e) { console.error(e) }
+    } catch (e) { console.error(e); setError("Cover letter generation failed — check your profile and try again.") }
     finally { setGeneratingCL(null) }
   }
 
   const handleGenerateOutreach = async (job: JobListing) => {
-    if (!profile) return
+    if (!profile) { navigate("/profile/setup"); return }
     const key = job.url || job.title
     setGeneratingOutreach(key)
     try {
@@ -449,12 +449,12 @@ export function Dashboard() {
       if (!res.ok) throw new Error((await res.json()).detail || "Failed")
       const data = await res.json()
       setOutreachMsgs(p => ({ ...p, [key]: data.outreach }))
-    } catch (e) { console.error(e) }
+    } catch (e) { console.error(e); setError("Outreach generation failed — check your profile and try again.") }
     finally { setGeneratingOutreach(null) }
   }
 
   const handleGenerateTailor = async (job: JobListing) => {
-    if (!profile) return
+    if (!profile) { navigate("/profile/setup"); return }
     const key = job.url || job.title
     setGeneratingTailor(key)
     try {
@@ -462,7 +462,7 @@ export function Dashboard() {
       if (!res.ok) throw new Error((await res.json()).detail || "Failed")
       const data = await res.json()
       setTailorSuggestions(p => ({ ...p, [key]: data.suggestions }))
-    } catch (e) { console.error(e) }
+    } catch (e) { console.error(e); setError("Resume tailoring failed — check your profile and try again.") }
     finally { setGeneratingTailor(null) }
   }
 
