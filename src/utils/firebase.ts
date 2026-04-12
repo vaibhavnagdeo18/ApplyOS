@@ -1,6 +1,8 @@
 /**
  * Firebase client-side init + auth helpers.
- * The config values are public client-side keys — safe to include in source.
+ * Config is read from VITE_FIREBASE_* environment variables.
+ * These are public client-side identifiers — not secrets — but kept in env
+ * vars to avoid false positives from secret scanners.
  */
 import { initializeApp, getApps } from "firebase/app"
 import {
@@ -13,12 +15,12 @@ import {
 } from "firebase/auth"
 
 const firebaseConfig = {
-  apiKey:            "AIzaSyBetE1v7W6-BdLqkccGkzq3BbcqH8toW9g",
-  authDomain:        "tinyfish-f5fd9.firebaseapp.com",
-  projectId:         "tinyfish-f5fd9",
-  storageBucket:     "tinyfish-f5fd9.firebasestorage.app",
-  messagingSenderId: "65546226721",
-  appId:             "1:65546226721:web:88d330c6fd9fdbd11e2760",
+  apiKey:            import.meta.env.VITE_FIREBASE_API_KEY as string,
+  authDomain:        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string,
+  projectId:         import.meta.env.VITE_FIREBASE_PROJECT_ID as string,
+  storageBucket:     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string,
+  appId:             import.meta.env.VITE_FIREBASE_APP_ID as string,
 }
 
 // Guard against double-init in HMR environments
