@@ -19,7 +19,7 @@ _model: genai.GenerativeModel | None = None
 def _get_model() -> genai.GenerativeModel:
     global _model
     if _model is None:
-        _model = genai.GenerativeModel("gemini-2.5-flash")
+        _model = genai.GenerativeModel("gemini-1.5-flash")
     return _model
 
 # ── Fireworks AI client (high-volume job scoring) ─────────────────────────────
