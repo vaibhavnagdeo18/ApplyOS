@@ -63,10 +63,13 @@ async def parse_resume(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Could not extract text from file. Is it a scanned image PDF?")
 
     logger.info(f"Parsing resume: {file.filename}, {len(text)} chars extracted")
-    profile = parse_resume_to_profile(text)
+    try:
+        profile = parse_resume_to_profile(text)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
     if not profile:
-        raise HTTPException(status_code=500, detail="Gemini failed to parse the resume. Check GOOGLE_API_KEY.")
+        raise HTTPException(status_code=500, detail="Gemini returned an empty response. Check GEMINI_API_KEY in Render env vars.")
 
     return {
         "profile": profile,

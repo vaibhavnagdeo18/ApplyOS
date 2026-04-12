@@ -225,7 +225,7 @@ def parse_resume_to_profile(resume_text: str) -> dict:
     Returns a dict with keys matching the UserProfile model.
     """
     if not GOOGLE_API_KEY:
-        return {}
+        raise ValueError("GEMINI_API_KEY (or GOOGLE_API_KEY) is not set on the server.")
 
     prompt = f"""You are a precise resume parser. Extract structured information from the resume text below.
 Return ONLY a valid JSON object with EXACTLY these keys (use empty string or empty array if not found):
@@ -278,7 +278,7 @@ Return ONLY the raw JSON object. No markdown, no code fences, no explanation."""
         return {}
     except Exception as e:
         logger.error(f"Resume parse error: {e}")
-        return {}
+        raise RuntimeError(f"Gemini resume parse failed: {e}") from e
 
 
 def generate_cover_letter(job: dict, profile: dict) -> str:
