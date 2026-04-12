@@ -42,15 +42,15 @@ export function Navbar() {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 px-8 pt-4 transition-all duration-300 ${navBg}`}>
       {/* Desktop */}
-      <div className="hidden md:flex items-center justify-between max-w-7xl mx-auto gap-8">
-        {/* Logo */}
-        <a href="/" className="flex items-center gap-0 shrink-0">
+      <div className="hidden md:grid items-center max-w-7xl mx-auto" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
+        {/* Logo — left edge */}
+        <a href="/" className="flex items-center gap-0 justify-self-start">
           <span className="font-bold text-xl tracking-wider text-white">
             ApplyOS<span className="text-[#FF5A1F]">.</span>
           </span>
         </a>
 
-        {/* Center nav */}
+        {/* Nav pills — true center */}
         <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] rounded-full px-2 py-1.5 backdrop-blur-md">
           {links.map((l) => (
             <a
@@ -63,9 +63,9 @@ export function Navbar() {
           ))}
         </div>
 
-        {/* CTA */}
+        {/* CTA — right edge */}
         {isAuthed ? (
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 justify-self-end">
             {user && "photoURL" in user && (user as User).photoURL ? (
               <img
                 src={(user as User).photoURL!}
@@ -95,7 +95,7 @@ export function Navbar() {
         ) : (
           <a
             href="/signin"
-            className="shrink-0 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff8a5c] px-5 py-2 text-sm font-semibold text-white transition-all hover:opacity-90 shadow-[0_0_20px_rgba(255,90,31,0.2)]"
+            className="justify-self-end inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff8a5c] px-5 py-2 text-sm font-semibold text-white transition-all hover:opacity-90 shadow-[0_0_20px_rgba(255,90,31,0.2)]"
           >
             Get Started Free
           </a>
