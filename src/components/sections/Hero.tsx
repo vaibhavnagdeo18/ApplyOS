@@ -57,10 +57,20 @@ export function Hero() {
 
           {/* CTAs */}
           <div className="hero-animate opacity-0 translate-y-8 transition-all duration-700 flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Button onClick={() => navigate('/profile/setup')} size="lg" className="group text-base px-8 h-13 bg-accent text-white font-display font-700 uppercase tracking-wide hover:bg-accentDark active:scale-95 w-full sm:w-auto">
-              Set Up Profile
+            <Button
+              onClick={() => navigate('/dashboard')}
+              size="lg"
+              className="group text-base px-8 h-13 bg-accent text-white font-display font-700 uppercase tracking-wide hover:bg-accentDark active:scale-95 w-full sm:w-auto transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(232,82,10,0.35)]"
+            >
+              Start Applying Free
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 ml-2" />
             </Button>
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="group text-base px-8 h-13 rounded-lg font-display font-700 uppercase tracking-wide text-ink/70 border border-ink/20 hover:border-accent/50 hover:text-ink hover:shadow-[0_0_16px_rgba(232,82,10,0.15)] active:scale-95 w-full sm:w-auto transition-all"
+            >
+              Watch Demo
+            </button>
           </div>
 
           {/* Stats bar */}

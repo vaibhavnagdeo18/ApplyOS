@@ -26,6 +26,9 @@ build/
 
 # Environment variables / Secrets
 .env
+*serviceAccount*.json
+*serviceAccountKey*.json
+tinyfish-f5fd9-firebase-adminsdk-*.json
 .env.local
 .env.development.local
 .env.test.local

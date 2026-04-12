@@ -4,12 +4,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "vite build",
+    "type-check": "tsc --noEmit",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.103.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
+    "firebase": "^12.11.0",
+    "framer-motion": "^12.38.0",
+    "gsap": "^3.14.2",
+    "html2canvas": "^1.4.1",
     "lucide-react": "^0.363.0",
     "radix-ui": "^1.1.0",
     "react": "^18.3.0",

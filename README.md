@@ -1,38 +1,105 @@
 # ApplyOS — AI-Powered Job Application Agent
 
-ApplyOS is a full-stack AI platform that automates job discovery and application for students and freshers. It combines a browser automation agent (TinyFish) with Google Gemini AI to search, score, and personalize job applications across multiple platforms — without manual browsing.
+<div align="center">
+
+**Automate your job search with AI.** Discover matching opportunities, tailor applications, and apply automatically across 6+ platforms.
+
+[Features](#-key-features) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start) • [API Reference](#-api-reference)
+
+![React Badge](https://img.shields.io/badge/React-18-blue?logo=react) ![TypeScript Badge](https://img.shields.io/badge/TypeScript-5.3-blue?logo=typescript) ![Python Badge](https://img.shields.io/badge/Python-3.10+-blue?logo=python) ![FastAPI Badge](https://img.shields.io/badge/FastAPI-0.109-green?logo=fastapi) ![Firebase Badge](https://img.shields.io/badge/Firebase-Auth-orange?logo=firebase) ![License Badge](https://img.shields.io/badge/License-MIT-green)
+
+</div>
 
 ---
 
-## Table of Contents
+## Overview
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Environment Variables](#environment-variables)
-- [Getting Started](#getting-started)
-- [API Reference](#api-reference)
-- [Frontend Pages](#frontend-pages)
-- [Architecture](#architecture)
-- [Data Flow](#data-flow)
+**ApplyOS** is a full-stack AI platform that automates job discovery, scoring, and application for students and early-career professionals. It combines browser automation (via TinyFish API) with Google Gemini AI to intelligently search, rank, and personalize job applications across multiple platforms — eliminating the tedium of manual browsing and repetitive applications.
+
+### What Makes ApplyOS Different?
+- **Fully automated** — Zero manual job board browsing required
+- **Intelligent matching** — 4-layer hybrid AI scoring with preference learning
+- **Personalized applications** — Auto-generated cover letters & tailored resumes
+- **Secure auth** — Firebase Google sign-in + PIN-encrypted credential vault
+- **Subscription tiers** — FREE / PRO / POWER with Razorpay billing
+- **Data flywheel** — Learns from outcomes to improve match quality over time
+- **Scheduled runs** — Daily automated searches that work while you sleep
+- **Error tracking** — Sentry integration for production reliability
 
 ---
 
-## Features
+## Key Features
 
-- **AI Browser Agent** — Automated job scraping from Wellfound, LinkedIn, Y Combinator, Unstop, Internshala, and Google Jobs via TinyFish
-- **Intelligent Job Scoring** — Gemini-powered fit scoring with a weighted rubric (skills, role, location, compensation, experience)
-- **Resume Parsing** — Upload a PDF, DOCX, or TXT resume and auto-populate your profile using Gemini
-- **AI Content Generation**:
-  - Personalized cover letters
-  - LinkedIn recruiter outreach messages (short + full variants)
-  - Resume tailoring suggestions with gap analysis
-  - Optimized search keyword extraction
-- **Application History** — Persistent log of saved and applied jobs with status tracking
-- **Daily Scheduled Runs** — APScheduler-based cron jobs that search and score on your behalf automatically
-- **Credential Vault** — PIN-encrypted storage of platform login credentials for fully automated applications
-- **Landing Page** — Marketing site with 3D animations and product demo
+### Core Agent
+| Feature | Description |
+|---------|-------------|
+| **AI Browser Agent** | TinyFish-powered scraping across Internshala, Wellfound, LinkedIn, Y Combinator, Unstop, Google Jobs |
+| **4-Layer Hybrid Scoring** | Keyword match → Gemini semantic score → Preference learning → Recency boost |
+| **Auto-Apply** | Fills forms and submits applications autonomously using stored credentials |
+| **Mock Mode** | Set `AGENT_MOCK=true` to develop UI without consuming API quota |
+| **Worker Queue** | Background executor with exponential-backoff retry for failed apply attempts |
+
+### Personalization & AI
+| Feature | Description |
+|---------|-------------|
+| **Cover Letter Generation** | Gemini-generated, role-specific cover letters for every application |
+| **Cover Letter Editor** | Full-screen modal to review and edit generated cover letters before sending |
+| **Recruiter Outreach** | LinkedIn DM templates (short/long) generated per job |
+| **Resume Tailoring** | Gap analysis and keyword optimization suggestions per job |
+| **Resume Parser** | Upload PDF/DOCX/TXT → Gemini extracts full profile automatically |
+| **Preference Learning** | Layer 4c scoring — upweights roles/companies where past applications succeeded |
+
+### Dashboard & Tracking
+| Feature | Description |
+|---------|-------------|
+| **Live Dashboard** | Real-time job cards with scores, verdicts, skill match/gap |
+| **Activity Feed** | Live log of every agent action during a run |
+| **Stats Bar** | Applied today, total applied, flagged, success rate |
+| **Controls Sidebar** | Per-run settings: confidence threshold, daily limit, blacklist, pause/resume |
+| **Flagged Jobs** | Review jobs the agent flagged; approve or dismiss with one click |
+| **Application Ledger** | Full history of saved/applied jobs with outcome tracking |
+| **Social Sharing** | Export weekly report as image (html2canvas) and share via Web Share API / Twitter / WhatsApp |
+
+### Outcome Feedback Loop (Data Flywheel)
+| Feature | Description |
+|---------|-------------|
+| **Outcome Logging** | Mark applications as Interviewed / Rejected / Ghosted / No Response |
+| **Correction Loop** | Override agent verdicts — training signal for preference model |
+| **Stats API** | Per-user correction rate, outcome distribution, override trends |
+
+### Billing & Subscriptions
+| Feature | Description |
+|---------|-------------|
+| **Subscription Tiers** | FREE (150 apps/mo), PRO ₹199/mo (early adopter), POWER ₹499/mo (early adopter) |
+| **Razorpay Checkout** | Native Razorpay modal — orders created server-side, payment handled client-side |
+| **Webhook Tier Upgrade** | `payment.captured` webhook upgrades tier instantly |
+| **TierBadge** | Usage progress bar in dashboard with upgrade CTA at 60% usage |
+| **Upgrade Page** | `/upgrade` page with plan comparison and direct checkout |
+
+### Auth & Security
+| Feature | Description |
+|---------|-------------|
+| **Firebase Auth** | Google Sign-In via Firebase — all protected routes require authentication |
+| **JWT Token Auth** | Backend reads `Authorization: Bearer <token>` — UID extracted from JWT payload |
+| **Protected Routes** | `<ProtectedRoute>` wrapper redirects unauthenticated users to `/signin` |
+| **PIN-Encrypted Vault** | AES-256-GCM credential vault for platform logins (Web Crypto API) |
+| **Rate Limiting** | Per-IP rate limits on all API endpoints via slowapi |
+
+### Admin & Operations
+| Feature | Description |
+|---------|-------------|
+| **Admin Dashboard** | `/admin` — run stats, failure breakdown, active users, cost tracking, corrections overview |
+| **Cost Tracker** | Per-user LLM + agent cost tracking with per-run breakdown |
+| **Sentry Integration** | Opt-in error tracking via `SENTRY_DSN` env var (FastAPI + Starlette integrations) |
+| **Daily Email Digest** | Resend-powered HTML email with applied/flagged/top-jobs summary |
+| **Scheduled Runs** | APScheduler daily job at user-configured time |
+| **Structured Logging** | JSON structured logs with timestamp, level, event, user_id, run_id |
+
+### B2B / Partnerships
+| Feature | Description |
+|---------|-------------|
+| **LOI Form** | `/b2b` — Bootcamp/institution letter-of-intent intake with validation |
+| **LOI Storage** | Server-side storage of all LOI submissions, accessible by admin |
 
 ---
 
@@ -41,31 +108,43 @@ ApplyOS is a full-stack AI platform that automates job discovery and application
 ### Frontend
 | Technology | Version | Purpose |
 |---|---|---|
-| React | 18.3 | UI framework |
-| TypeScript | 5.3 | Type safety |
-| Vite | 5.1 | Build tool & dev server |
-| TailwindCSS | 3.4 | Utility-first styling |
-| React Router DOM | 7.13 | Client-side routing |
-| Three.js | 0.160 | 3D WebGL animations |
-| Radix UI | 1.1 | Headless UI primitives |
-| Lucide React | 0.363 | Icon library |
+| **React** | 18.3 | Component-based UI framework |
+| **TypeScript** | 5.3 | Static type checking |
+| **Vite** | 5.1 | Fast build tool & dev server |
+| **TailwindCSS** | 3.4 | Utility-first CSS framework |
+| **React Router** | 7.13 | Client-side routing + protected routes |
+| **Firebase JS SDK** | 11.x | Google Sign-In, ID token generation |
+| **html2canvas** | 1.4 | DOM → image capture for social sharing |
+| **Three.js** | 0.160 | 3D WebGL landing page animations |
+| **Lucide React** | 0.363 | Icon library |
+| **Radix UI** | 1.1 | Accessible headless components |
 
 ### Backend
 | Technology | Version | Purpose |
 |---|---|---|
-| FastAPI | 0.109 | Async Python web framework |
-| Uvicorn | 0.27 | ASGI server |
-| Pydantic | 2.5 | Data validation |
-| google-generativeai | 0.8.3 | Gemini 2.5 Flash integration |
-| pdfplumber | 0.11 | PDF text extraction |
-| python-docx | 1.1 | DOCX parsing |
-| APScheduler | 3.10.4 | Scheduled/cron job execution |
-| httpx | 0.26 | Async HTTP client |
-| python-dotenv | 1.0 | Environment variable management |
+| **FastAPI** | 0.109 | Async Python web framework |
+| **Uvicorn** | 0.27 | ASGI web server |
+| **Pydantic** | 2.5 | Data validation & serialization |
+| **google-generativeai** | 0.8.3 | Gemini 2.5 Flash LLM |
+| **firebase-admin** | 6.x | JWT token verification (production) |
+| **razorpay** | 1.4+ | Payment order creation & webhook verification |
+| **sentry-sdk[fastapi]** | 2.x | Error tracking & performance monitoring |
+| **resend** | 2.x | Transactional email (daily digest) |
+| **pdfplumber** | 0.11 | PDF text extraction |
+| **python-docx** | 1.1 | DOCX file parsing |
+| **APScheduler** | 3.10 | Job scheduling & cron execution |
+| **slowapi** | 0.1.9 | Rate limiting |
+| **httpx** | 0.26 | Async HTTP client |
 
 ### External Services
-- **TinyFish API** — Browser automation and real-time web scraping
-- **Google Gemini 2.5 Flash** — LLM for scoring, parsing, and content generation
+| Service | Purpose |
+|---------|---------|
+| **TinyFish API** | Browser automation — scrapes job boards in real time |
+| **Google Gemini 2.5 Flash** | Scoring, resume parsing, cover letter generation |
+| **Firebase** | Google Auth — sign-in, ID token issuance |
+| **Razorpay** | Payment processing — checkout, subscriptions, webhooks |
+| **Sentry** | Error tracking and performance monitoring |
+| **Resend** | Transactional email — daily digest delivery |
 
 ---
 
@@ -73,339 +152,303 @@ ApplyOS is a full-stack AI platform that automates job discovery and application
 
 ```
 applyos_pre_submission-main/
-│
-├── src/                                  # React frontend
-│   ├── App.tsx                           # Root component & routing
-│   ├── main.tsx                          # React entry point
-│   ├── lib/
-│   │   └── utils.ts                      # Shared utilities (cn helper)
+├── src/                                    # React Frontend
+│   ├── App.tsx                             # Router + ProtectedRoute auth guard
 │   ├── utils/
-│   │   ├── applicationLog.ts             # LocalStorage-based application logging
-│   │   └── crypto.ts                     # PIN encryption for credential vault
+│   │   ├── firebase.ts                     # Firebase init, getAuthHeaders(), signInWithGoogle()
+│   │   ├── applicationLog.ts               # LocalStorage job log (500-entry cap)
+│   │   └── crypto.ts                       # AES-256-GCM PIN-encrypted credential vault
+│   │
 │   ├── components/
-│   │   ├── sections/                     # Landing page sections
-│   │   │   ├── Navbar.tsx
-│   │   │   ├── Hero.tsx
-│   │   │   ├── Problem.tsx
-│   │   │   ├── HowItWorks.tsx
-│   │   │   ├── Features.tsx
-│   │   │   ├── AgentStatement.tsx
-│   │   │   ├── ProductMockup.tsx
-│   │   │   ├── TechStack.tsx
-│   │   │   ├── Comparison.tsx
-│   │   │   ├── CTASection.tsx
-│   │   │   └── Footer.tsx
-│   │   └── ui/                           # Reusable UI components
-│   │       ├── button.tsx
-│   │       ├── card.tsx
-│   │       ├── badge.tsx
-│   │       ├── BrowserWindow.tsx
-│   │       ├── WellfoundPage.tsx
-│   │       ├── TechOrbit.tsx
-│   │       ├── shader-animation.tsx
-│   │       └── web-gl-shader.tsx
+│   │   ├── ActivityFeed.tsx                # Live agent action log
+│   │   ├── ControlsSidebar.tsx             # Per-run agent configuration
+│   │   ├── CoverLetterModal.tsx            # Full-screen cover letter editor
+│   │   ├── JobCard.tsx                     # Job listing with score, skills, actions
+│   │   ├── ScorePill.tsx                   # Color-coded match % badge
+│   │   ├── StatsBar.tsx                    # KPI bar (applied, flagged, success rate)
+│   │   └── TierBadge.tsx                   # Subscription tier + usage progress bar
+│   │
 │   └── pages/
-│       ├── Dashboard.tsx                 # Main job search & results
-│       ├── ProfileSetup.tsx              # Multi-step profile form
-│       ├── Applications.tsx              # Application history
-│       └── AgentSimulation.tsx           # Visual agent demo
+│       ├── SignIn.tsx                      # Google Sign-In page (/signin)
+│       ├── Dashboard.tsx                   # Main job search + agent control
+│       ├── Applications.tsx                # Application history + social sharing
+│       ├── FlaggedJobs.tsx                 # Flagged job review + corrections
+│       ├── ProfileSetup.tsx                # 6-step profile wizard
+│       ├── Onboarding.tsx                  # New-user onboarding flow
+│       ├── Upgrade.tsx                     # Plan comparison + Razorpay checkout
+│       ├── AdminDashboard.tsx              # Internal metrics + cost tracking
+│       └── BootcampPartner.tsx             # B2B LOI intake form (/b2b)
 │
-├── applyos-backend/                      # FastAPI backend
-│   ├── main.py                           # App setup, CORS, session management
-│   ├── models.py                         # Pydantic models
-│   ├── llm.py                            # Gemini integration & AI functions
-│   ├── requirements.txt
+├── applyos-backend/                        # Python FastAPI Backend
+│   ├── main.py                             # App init, CORS, Sentry, router registration
+│   ├── models.py                           # Pydantic request/response models
+│   ├── llm.py                              # Gemini AI — scoring, cover letters, parsing
+│   ├── requirements.txt                    # Python dependencies
+│   │
+│   ├── middleware/
+│   │   └── auth.py                         # Firebase JWT decode → get_current_user() Depends
+│   │
 │   ├── routes/
-│   │   ├── agent.py                      # Job search agent endpoints
-│   │   ├── scoring.py                    # Scoring & content generation
-│   │   ├── resume.py                     # Resume parsing
-│   │   └── schedule.py                   # Daily scheduler endpoints
-│   └── services/
-│       └── gemini_scorer.py              # Job scoring business logic
+│   │   ├── agent.py                        # POST /run-agent, GET /run-status, GET /stats
+│   │   ├── scoring.py                      # Score jobs, generate cover letters, PATCH cover letter
+│   │   ├── resume.py                       # Parse resume, upload file
+│   │   ├── controls.py                     # Agent controls CRUD, digest trigger
+│   │   ├── outcomes.py                     # Outcomes, corrections, admin metrics, costs
+│   │   ├── billing.py                      # Razorpay order, webhook, tier endpoint
+│   │   ├── b2b.py                          # LOI intake + retrieval
+│   │   └── schedule.py                     # Daily schedule CRUD + APScheduler
+│   │
+│   ├── scoring/
+│   │   └── hybrid.py                       # 4-layer hybrid scoring pipeline
+│   │
+│   ├── utils/
+│   │   ├── tier.py                         # FREE/PRO/POWER limits + in-memory tier store
+│   │   ├── cost_tracker.py                 # Per-user LLM + agent cost tracking
+│   │   ├── outcomes.py                     # Outcome + correction storage
+│   │   ├── idempotency.py                  # Applied-jobs dedup + daily count
+│   │   └── logger.py                       # JSON structured logging
+│   │
+│   ├── notifications/
+│   │   └── digest.py                       # Resend HTML email digest
+│   │
+│   ├── workers/
+│   │   ├── executor.py                     # Background job executor
+│   │   └── retry.py                        # Exponential-backoff retry logic
+│   │
+│   └── tests/
+│       └── test_scoring.py                 # Unit tests for scoring logic
 │
-├── index.html                            # HTML entry point
 ├── package.json
 ├── vite.config.ts
 ├── tailwind.config.js
-├── tsconfig.json
-├── postcss.config.js
-└── .env                                  # Root env (optional VITE_ vars)
+└── .env                                    # Backend environment variables
 ```
-
----
-
-## Prerequisites
-
-- **Node.js** >= 18
-- **Python** >= 3.10
-- A **Google Gemini API key** (from [Google AI Studio](https://aistudio.google.com))
-- A **TinyFish API key** (from [TinyFish](https://tinyfish.io)) for browser automation
 
 ---
 
 ## Environment Variables
 
-Create a `.env` file inside the `applyos-backend/` directory:
+Create `applyos-backend/.env`:
 
 ```env
-# Required — Google Gemini AI (for scoring, parsing, content generation)
-GEMINI_API_KEY=your_gemini_api_key_here
+# ── Required ──────────────────────────────────────────────────────────────────
+GEMINI_API_KEY=your_gemini_api_key
+TINYFISH_API_KEY=your_tinyfish_api_key
 
-# Required — TinyFish (for browser automation agent)
-TINYFISH_API_KEY=your_tinyfish_api_key_here
+# ── Firebase Auth ─────────────────────────────────────────────────────────────
+# Project ID is sufficient for local dev (JWT decoded without sig verification)
+FIREBASE_PROJECT_ID=your_firebase_project_id
+# For production — path to service account JSON for full signature verification
+# FIREBASE_SERVICE_ACCOUNT=/path/to/serviceAccountKey.json
+
+# ── Razorpay Billing ──────────────────────────────────────────────────────────
+RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=your_razorpay_secret
+# Register POST /api/billing/webhook in Razorpay dashboard
+
+# ── Email Digests ─────────────────────────────────────────────────────────────
+RESEND_API_KEY=re_...
+DIGEST_FROM_EMAIL=digest@yourdomain.com   # Must be a verified Resend domain
+
+# ── Error Tracking ────────────────────────────────────────────────────────────
+SENTRY_DSN=https://...@sentry.io/...
+
+# ── Optional ──────────────────────────────────────────────────────────────────
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
+AGENT_MOCK=false          # Set true to skip TinyFish calls during UI dev
+INTERNAL_KEY=secret       # Protects POST /api/internal/send-digests
 ```
-
-> The backend accepts either `GEMINI_API_KEY` or `GOOGLE_API_KEY`. If both are set, `GEMINI_API_KEY` takes precedence.
 
 ---
 
-## Getting Started
+## Quick Start
 
-### 1. Install Frontend Dependencies
+### Step 1: Clone & Install
 
 ```bash
-# From the project root
+git clone https://github.com/vaibhavnagdeo18/ApplyOS. applyos && cd applyos
+
+# Frontend
 npm install
-```
 
-### 2. Install Backend Dependencies
-
-```bash
+# Backend (Python 3.10+)
 cd applyos-backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-> **Note:** If you're on Python 3.13, the pinned `pydantic==2.5.0` in `requirements.txt` will fail to build. Install without strict versions instead:
-> ```bash
-> pip install fastapi uvicorn httpx python-dotenv pydantic google-generativeai pdfplumber python-docx python-multipart APScheduler
-> ```
-
-### 3. Configure Environment Variables
+### Step 2: Configure Environment
 
 ```bash
-# Inside applyos-backend/
-echo "GEMINI_API_KEY=your_key" > .env
-echo "TINYFISH_API_KEY=your_key" >> .env
+cp applyos-backend/.env.example applyos-backend/.env
+# Fill in GEMINI_API_KEY and TINYFISH_API_KEY at minimum
 ```
 
-### 4. Start the Backend
+### Step 3: Start Backend
 
 ```bash
 cd applyos-backend
-uvicorn main:app --reload --port 8000
+source .venv/bin/activate
+python -m uvicorn main:app --reload --port 8000
 ```
 
-- API running at: `http://localhost:8000`
-- Interactive API docs: `http://localhost:8000/docs`
+Health check: `curl http://localhost:8000/api/health`
 
-### 5. Start the Frontend
+### Step 4: Start Frontend
 
 ```bash
-# From the project root
+# From project root
 npm run dev
+# Opens at http://localhost:5173
 ```
 
-- App running at: `http://localhost:5173`
+### Step 5: Sign In & Go
+
+1. Open `http://localhost:5173`
+2. Click **Get Started** → Sign in with Google (Firebase)
+3. Complete profile setup at `/profile/setup`
+4. Launch the agent from `/dashboard`
 
 ---
 
 ## API Reference
 
-All endpoints are prefixed with `/api`. The backend runs on port `8000`.
+All endpoints prefixed with `/api`. Protected endpoints require `Authorization: Bearer <firebase_id_token>`.
+
+### Auth
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| — | — | — | Frontend obtains token via `firebase.auth().currentUser.getIdToken()` |
 
 ### Agent
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/run-agent` | Required | Launch a job search run (async, returns `runId`) |
+| `GET` | `/run-status/{run_id}` | — | Poll status + results |
+| `GET` | `/stats` | Required | Aggregate stats for current user |
+| `GET` | `/health` | — | Service health + key status |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/run-agent` | Launch a job search run (returns `runId` immediately) |
-| `GET` | `/api/run-status/{run_id}` | Poll status and results for a running/completed job search |
-| `GET` | `/api/health` | Health check — confirms API keys and supported platforms |
-
-**`POST /api/run-agent` body:**
-```json
-{
-  "platform": "internshala",
-  "search_query": "frontend developer intern",
-  "profile": { "...UserProfile fields..." },
-  "profile_text": "plain text summary",
-  "mode": "search",
-  "credential": null
-}
-```
-
-**`GET /api/run-status/{run_id}` response:**
-```json
-{
-  "runId": "uuid",
-  "status": "running | complete | error",
-  "streamingUrl": "https://...",
-  "jobs": [ { "...JobListing..." } ],
-  "error": null
-}
-```
-
----
-
-### Scoring & Content Generation
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/score-jobs` | Score a batch of jobs against a user profile |
-| `POST` | `/api/generate-cover-letter` | Generate a personalized cover letter for a job |
-| `POST` | `/api/recruiter-outreach` | Generate LinkedIn outreach messages (short + full) |
-| `POST` | `/api/tailor-resume` | Get resume tailoring suggestions for a specific job |
-
-**`POST /api/score-jobs` response:**
-```json
-{
-  "scored_jobs": [ { "score": 78, "verdict": "apply", "...job fields..." } ],
-  "total": 10,
-  "apply_count": 4,
-  "flag_count": 3,
-  "skip_count": 3
-}
-```
-
----
+### Scoring & AI Content
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/score-jobs` | — | Batch score jobs against a profile |
+| `POST` | `/generate-cover-letter` | — | Generate personalized cover letter |
+| `PATCH` | `/runs/{run_id}/cover-letter` | Required | Save edited cover letter |
+| `GET` | `/cover-letters` | Required | Retrieve all edited cover letters |
+| `POST` | `/recruiter-outreach` | — | Generate LinkedIn outreach message |
+| `POST` | `/tailor-resume` | — | Resume gap analysis per job |
 
 ### Resume
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/parse-resume` | — | Extract profile from PDF/DOCX/TXT |
+| `POST` | `/upload-resume` | Required | Save resume file for agent form-fill |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/parse-resume` | Upload a PDF/DOCX/TXT resume and extract a structured profile |
+### Outcomes & Corrections
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/outcomes` | Required | Log interview / rejected / ghosted |
+| `GET` | `/outcomes` | Required | Get outcomes + stats |
+| `POST` | `/corrections` | Required | Log agent verdict override |
+| `GET` | `/corrections/stats` | Required | Override rate by week |
+| `GET` | `/costs` | Required | Per-user LLM cost breakdown |
+| `GET` | `/retry-queue` | Required | Failed apply attempts pending retry |
 
-**Request:** `multipart/form-data` with a `file` field.
+### Controls & Schedule
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/profile/controls` | Required | Get agent controls |
+| `PATCH` | `/profile/controls` | Required | Update controls (threshold, limit, pause) |
+| `GET` | `/schedule` | — | Get scheduled run config |
+| `POST` | `/schedule` | — | Create/update daily schedule |
+| `GET` | `/scheduled-results` | — | Results from last scheduled run |
 
-**Response:**
-```json
-{
-  "profile": { "...UserProfile..." },
-  "chars_extracted": 3420
-}
-```
+### Billing
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/billing/tier` | Required | Current tier + limits |
+| `POST` | `/billing/order/{tier}` | Required | Create Razorpay order (`pro` or `power`) |
+| `POST` | `/billing/webhook` | — | Razorpay webhook (upgrades tier on `payment.captured`) |
 
----
-
-### Schedule
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/schedule` | Get current scheduled run configuration |
-| `POST` | `/api/schedule` | Create or update a daily scheduled run |
-| `GET` | `/api/scheduled-results` | Get job results from the last scheduled run |
-
-**`POST /api/schedule` body:**
-```json
-{
-  "enabled": true,
-  "time": "08:00",
-  "platform": "internshala",
-  "query": "backend developer intern",
-  "profile": { "...UserProfile..." }
-}
-```
-
----
-
-## Frontend Pages
-
-### `/` — Landing Page
-Marketing homepage with animated sections: Hero, Problem statement, How It Works, Features, Product Mockup, Tech Stack comparison, and CTA. Includes a 3D TechOrbit animation and WebGL shader effects.
-
-### `/profile/setup` — Profile Setup
-Multi-step form (6 steps) for building your candidate profile:
-1. **Personal Info** — Name, college, degree, graduation year, CGPA, city
-2. **Links** — LinkedIn, GitHub, portfolio URL
-3. **Skills** — Technologies, tools, certifications
-4. **Experience** — Experience level, description, projects with tech stack
-5. **Job Preferences** — Target roles, job types (remote/onsite/hybrid), locations, minimum stipend
-6. **Advanced Settings** — Preferred platforms, fit score threshold, blacklisted companies, credential vault
-
-Features resume upload (PDF/DOCX/TXT) with AI auto-parsing to pre-fill the form. All data is persisted to `localStorage`.
-
-### `/dashboard` — Dashboard
-The main job search interface:
-- Select a platform and enter a search query
-- Watch the TinyFish agent browse in real-time via live stream embed
-- View AI-scored job results with verdict badges (APPLY / CONSIDER / SKIP)
-- Filter results by verdict
-- Expand job cards to see matched/missing skills, salary, description
-- Save jobs to application history or open original URL
-- Generate cover letters, recruiter messages, and resume tailoring suggestions per job
-
-### `/applications` — Application History
-Tracks all saved and applied jobs from `localStorage`. Filter by status, open job links, or clear history.
-
-### `/agent-simulation` — Agent Demo
-Visual simulation of the AI agent browsing Wellfound — used for marketing and onboarding.
+### Admin & B2B
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/admin/metrics` | — | Run stats, user counts, correction rates, costs |
+| `POST` | `/b2b/loi` | — | Submit bootcamp letter-of-intent |
+| `GET` | `/b2b/lois` | — | List all LOI submissions |
+| `POST` | `/internal/send-digests` | Internal key | Trigger daily digest emails |
 
 ---
 
-## Architecture
+## Subscription Tiers
 
-### Session-Isolated Concurrency
-Each job search run is assigned a unique `run_id` (UUID). State is stored in an in-memory dictionary capped at 50 sessions (oldest evicted first). This prevents concurrent users from interfering with each other's results.
+| | FREE | PRO | POWER |
+|--|------|-----|-------|
+| **Price** | ₹0 | ~~₹999~~ ₹199/mo | ~~₹1,999~~ ₹499/mo |
+| **Applications/month** | 150 | 50 | Unlimited |
+| **Applications/day** | 5 | 10 | 50 |
+| **Platforms** | 1 | 3 | 5 |
+| **Preference learning** | — | Yes | Yes |
+| **Full analytics** | — | — | Yes |
 
-### Background Task Processing
-`POST /api/run-agent` returns immediately with a `runId`. The actual scraping and scoring runs asynchronously as a background task. The frontend polls `/api/run-status/{run_id}` every ~2 seconds to get live updates and the streaming video URL.
+> 🔥 Early adopter pricing — will increase after launch.
 
-### Job Scoring Rubric (100 points)
-| Component | Weight |
-|---|---|
-| Skills match | 40% |
-| Role title alignment | 20% |
-| Location preference | 15% |
-| Compensation / stipend | 15% |
-| Experience & education fit | 10% |
-
-Verdict thresholds (relative to user's configured `fitThreshold`):
-- `score >= fitThreshold` → **APPLY**
-- `score >= fitThreshold - 20` → **CONSIDER**
-- `score < fitThreshold - 20` → **SKIP**
-- Company in blacklist → **auto-SKIP**
-
-### Parallel Scoring
-Jobs are scored in parallel using a `ThreadPoolExecutor` (max 5 concurrent Gemini calls) to balance throughput and API rate limits. Results are sorted by score descending before returning.
-
-### Platform-Specific Agent Goals
-Each job platform gets a custom instruction set injected into the TinyFish agent goal, handling platform-specific quirks like login walls, Cloudflare challenges (Wellfound), location filtering (India-only), and varied search UIs.
-
-### Frontend State
-- **Profile data** → `localStorage` key `applyos_profile`
-- **Application history** → `localStorage` key `applyos_application_log`
-- **Saved jobs** → `localStorage` key `applyos_saved_jobs`
-- **Platform credentials** → `localStorage` key `applyos_credentials` (PIN-encrypted via `utils/crypto.ts`)
+Billing powered by Razorpay. Register `POST /api/billing/webhook` in your Razorpay dashboard with events `payment.captured` and `subscription.cancelled`.
 
 ---
 
-## Data Flow
+## Architecture Notes
 
+### Auth Flow
+1. User signs in with Google via Firebase (`/signin`)
+2. Firebase issues a signed JWT (ID token)
+3. Frontend calls `getIdToken()` before every API request
+4. Backend middleware decodes the JWT to extract the Firebase UID
+5. All data is scoped to that UID
+
+In production, set `FIREBASE_SERVICE_ACCOUNT` to enable full cryptographic signature verification.
+
+### Scoring Pipeline (4 layers)
 ```
-User fills profile in ProfileSetup
-        ↓
-Profile saved to localStorage
-        ↓
-Dashboard: user selects platform + search query
-        ↓
-POST /api/run-agent → returns runId immediately
-        ↓
-Backend: Gemini optimizes search query
-        ↓
-Backend: TinyFish agent browses web, extracts jobs as JSON
-        ↓
-Backend: Jobs scored in parallel using Gemini (5 concurrent)
-        ↓
-Backend: Session state updated with scored jobs
-        ↓
-Frontend: Polling loop hits GET /api/run-status/{runId}
-        ↓
-Frontend: Displays scored jobs + live streaming video from TinyFish
-        ↓
-User: Saves/applies → logged to localStorage application history
-        ↓
-User: Requests cover letter / outreach / resume suggestions per job
-        ↓
-POST /api/generate-cover-letter, /api/recruiter-outreach, /api/tailor-resume
-        ↓
-AI-generated content displayed in modal/panel
+Layer 1 — Keyword match (TF-IDF, skills overlap)
+Layer 2 — Gemini semantic score (role relevance, compensation, experience fit)
+Layer 3 — Preference learning (upweights past-success patterns)
+Layer 4 — Recency boost (newer postings ranked higher)
+─────────────────────────────────────────────────
+Weighted sum → score 0–100 → APPLY / FLAG / SKIP verdict
 ```
+
+### Session Isolation
+- Each run gets a UUID (`runId`), session state kept in-memory
+- Sessions capped at 100; oldest evicted automatically
+- Concurrent users never share state
+
+### Data Flywheel
+- Every outcome (hired/rejected/ghosted) feeds back into preference weights
+- Every correction (user overrides agent verdict) updates the model
+- Over time: apply rate improves, override rate declines
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `auth/configuration-not-found` | Enable Google sign-in in Firebase Console → Authentication → Sign-in method |
+| `Invalid or expired token` | Ensure `FIREBASE_PROJECT_ID` is set in `.env` and backend is restarted |
+| `Address already in use` (port 8000) | `lsof -ti:8000 \| xargs kill -9` |
+| Razorpay 503 | Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `.env` |
+| Resend email fails | Verify your sender domain at resend.com/domains; use `onboarding@resend.dev` for testing (sends only to your Resend account email) |
+| `ModuleNotFoundError` | Run `pip install -r requirements.txt` inside `.venv` |
+| CORS errors | Add your frontend URL to `ALLOWED_ORIGINS` in `.env` |
+
+---
+
+## License
+
+MIT License — see [LICENSE.md](LICENSE.md) for details.
+
+---
+
+Built for students and early-career professionals who shouldn't have to spend hours on job boards.

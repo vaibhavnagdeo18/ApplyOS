@@ -7,19 +7,137 @@ from dotenv import load_dotenv
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-GOOGLE_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+GOOGLE_API_KEY   = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+FIREWORKS_API_KEY = os.getenv("FIREWORKS_API_KEY", "")
+
 if GOOGLE_API_KEY:
     genai.configure(api_key=GOOGLE_API_KEY)
 
-# Cached model instance — avoids re-instantiating on every call
+# ── Gemini client (cover letters, resume parsing, query personalization) ──────
 _model: genai.GenerativeModel | None = None
-
 
 def _get_model() -> genai.GenerativeModel:
     global _model
     if _model is None:
         _model = genai.GenerativeModel("gemini-2.5-flash")
     return _model
+
+# ── Fireworks AI client (high-volume job scoring) ─────────────────────────────
+_FIREWORKS_BASE         = "https://api.fireworks.ai/inference/v1"
+_FIREWORKS_SCORE_MODEL  = "accounts/fireworks/models/llama-v3p1-8b-instruct"   # fast + cheap
+_FIREWORKS_REASON_MODEL = "accounts/fireworks/models/llama-v3p3-70b-instruct"  # complex reasoning
+
+_fw_client = None
+
+def _get_fireworks_client():
+    global _fw_client
+    if _fw_client is None:
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise ImportError("openai package not installed — run: pip install openai>=1.0.0")
+        _fw_client = OpenAI(base_url=_FIREWORKS_BASE, api_key=FIREWORKS_API_KEY)
+    return _fw_client
+
+
+def score_job_fireworks(job: dict, profile: dict) -> dict:
+    """
+    Score a job listing using Fireworks AI (llama-v3p1-8b-instruct).
+
+    Fast + cheap alternative to Gemini for high-volume scoring.
+    Returns the same format as services/gemini_scorer.score_job():
+      {score, reason, verdict, matching_skills, missing_skills, urgency_signals}
+
+    Falls back to Gemini if FIREWORKS_API_KEY is not set or the call fails.
+    """
+    if not FIREWORKS_API_KEY:
+        logger.debug("[fireworks] FIREWORKS_API_KEY not set — falling back to Gemini")
+        from services.gemini_scorer import score_job as _gemini_score
+        return _gemini_score(job, profile)
+
+    skills       = profile.get("skills") or []
+    target_roles = profile.get("targetRoles") or []
+    experience   = profile.get("experienceLevel") or "fresher"
+    exp_desc     = (profile.get("experienceDesc") or "")[:150]
+    tags         = job.get("tags") or []
+    description  = (job.get("description") or "")[:500]
+    fit_threshold = int(profile.get("fitThreshold") or 70)
+    apply_t = fit_threshold
+    flag_t  = max(40, fit_threshold - 20)
+
+    prompt = f"""You are a job-fit scorer. Evaluate how well this candidate matches the job.
+
+Candidate:
+- Skills: {', '.join(skills) or 'not listed'}
+- Target roles: {', '.join(target_roles) or 'any'}
+- Experience: {experience}{(' — ' + exp_desc) if exp_desc else ''}
+- Location preference: {', '.join(profile.get('locations') or []) or 'any'}
+- Min stipend: {profile.get('minStipend') or 'not specified'}
+
+Job:
+- Title: {job.get('title') or 'N/A'}
+- Company: {job.get('company') or 'N/A'}
+- Location: {job.get('location') or 'N/A'}
+- Salary: {job.get('salary') or 'not mentioned'}
+- Required skills: {', '.join(tags) or 'see description'}
+- Description: {description}
+
+Score 0-100. Thresholds: apply≥{apply_t}, flag≥{flag_t}, skip<{flag_t}.
+
+Return ONLY valid JSON, nothing else:
+{{"score": <integer>, "reason": "<one sentence explaining the score>", "verdict": "<apply|flag|skip>", "matching_skills": ["<skills in both candidate and job>"], "missing_skills": ["<skills required by job but absent from candidate>"]}}"""
+
+    try:
+        client = _get_fireworks_client()
+        resp = client.chat.completions.create(
+            model=_FIREWORKS_SCORE_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+            temperature=0.1,
+            max_tokens=350,
+        )
+        text = resp.choices[0].message.content or ""
+        result = json.loads(text.strip())
+
+        score = max(0, min(100, int(result.get("score", 0))))
+        verdict = str(result.get("verdict", "skip")).lower()
+        if verdict not in ("apply", "flag", "skip"):
+            verdict = "apply" if score >= apply_t else ("flag" if score >= flag_t else "skip")
+
+        # Track cost
+        usage = resp.usage
+        if usage:
+            try:
+                from utils.cost_tracker import record_fireworks_score_call
+                record_fireworks_score_call(
+                    run_id="",   # no run_id context here; tracked at call site when possible
+                    input_tokens=usage.prompt_tokens,
+                    output_tokens=usage.completion_tokens,
+                )
+            except Exception:
+                pass
+
+        logger.info(f"[fireworks] Scored '{job.get('title')}' → {score} ({verdict})")
+        return {
+            "score":           score,
+            "reason":          str(result.get("reason", "")),
+            "verdict":         verdict,
+            "matching_skills": result.get("matching_skills", []),
+            "missing_skills":  result.get("missing_skills", []),
+            "urgency_signals": [],
+        }
+
+    except Exception as e:
+        logger.warning(f"[fireworks] Scoring failed: {e} — falling back to Gemini")
+        try:
+            from services.gemini_scorer import score_job as _gemini_score
+            return _gemini_score(job, profile)
+        except Exception as e2:
+            logger.error(f"[fireworks] Gemini fallback also failed: {e2}")
+            return {
+                "score": 0, "reason": "Scoring unavailable",
+                "verdict": "skip", "matching_skills": [], "missing_skills": [], "urgency_signals": [],
+            }
 
 
 def build_profile_summary(profile: dict) -> str:

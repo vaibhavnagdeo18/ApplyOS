@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/sections/Navbar"
-import { Button } from "@/components/ui/button"
 import {
   ArrowRight, ArrowLeft, Check, X, Upload,
   CheckCircle2, Zap, Plus, Trash2, ExternalLink,
@@ -12,7 +11,7 @@ import { encryptWithPin } from "@/utils/crypto"
 
 const DEFAULT_PROFILE = {
   fullName: '', college: '', degree: '',
-  graduationYear: '', cgpa: '', phone: '',
+  graduationYear: '', cgpa: '', phone: '', email: '',
   city: '', linkedin: '', github: '', portfolio: '',
   skills: [] as string[],
   experienceLevel: '',
@@ -168,7 +167,8 @@ export default function ProfileSetup() {
     try {
       const formData = new FormData();
       formData.append("file", profileData.resumeFile);
-      const res = await fetch("http://localhost:8000/api/parse-resume", { method: "POST", body: formData });
+      const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000"
+      const res = await fetch(`${apiBase}/api/parse-resume`, { method: "POST", body: formData });
       if (!res.ok) { const e = await res.json(); throw new Error(e.detail || "Parse failed"); }
       const data = await res.json();
       const parsed = data.profile as Record<string, unknown>;
@@ -246,10 +246,13 @@ export default function ProfileSetup() {
   const steps = ["Identity", "Skills", "Preferences", "Resume"];
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen" style={{ background: "#050505" }}>
+      {/* Ambient glow */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] rounded-full pointer-events-none blur-[140px] z-0"
+        style={{ background: "rgba(255,90,31,0.06)" }} />
       <Navbar />
-      
-      <div className="pt-24 pb-16">
+
+      <div className="relative z-10 pt-24 pb-16">
         <div className="max-w-2xl mx-auto px-6">
           
           {currentStep < 5 && (
@@ -266,14 +269,17 @@ export default function ProfileSetup() {
                     onClick={() => setCurrentStep(stepNum)}
                   >
                     <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${
-                      isCompleted ? 'bg-ink text-bg' : 
-                      isActive ? 'bg-accent text-white' : 
-                      'bg-surface border border-ink/15 text-inkMuted group-hover:ring-2 group-hover:ring-accent/30'
-                    }`}>
+                      isCompleted ? 'bg-[#FF5A1F] text-white' :
+                      isActive ? 'text-white' :
+                      'text-white/30 group-hover:ring-2 group-hover:ring-[#FF5A1F]/30'
+                    }`}
+                    style={isActive ? { background: "linear-gradient(135deg, #FF5A1F, #ff8a5c)" } :
+                           !isCompleted ? { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" } : undefined}
+                    >
                       {isCompleted ? <Check size={16} /> : <span className="font-mono text-sm">{stepNum}</span>}
                     </div>
                     <span className={`mt-2 font-mono text-xs uppercase tracking-widest ${
-                      isActive || isCompleted ? 'text-ink' : 'text-inkMuted'
+                      isActive ? 'text-[#FF5A1F]' : isCompleted ? 'text-white/60' : 'text-white/25'
                     }`}>
                       {label}
                     </span>
@@ -282,45 +288,51 @@ export default function ProfileSetup() {
               })}
               
               <div className="absolute left-[15%] right-[15%] h-px flex -z-0 mt-[-24px]">
-                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 1 ? 'bg-accent' : 'bg-ink/10'}`} />
-                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 2 ? 'bg-accent' : 'bg-ink/10'}`} />
-                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 3 ? 'bg-accent' : 'bg-ink/10'}`} />
+                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 1 ? 'bg-[#FF5A1F]' : 'bg-white/8'}`} />
+                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 2 ? 'bg-[#FF5A1F]' : 'bg-white/8'}`} />
+                 <div className={`h-px flex-1 transition-all duration-500 ${currentStep > 3 ? 'bg-[#FF5A1F]' : 'bg-white/8'}`} />
               </div>
             </div>
           )}
 
           {currentStep === 5 ? (
-            <div className="rounded-2xl border border-ink/10 bg-surface p-8 py-20 text-center">
-              <CheckCircle2 className="size-64 text-accent mx-auto mb-6 transition-transform duration-700 ease-out scale-100" />
-              <div className="font-display font-900 text-5xl uppercase text-ink mb-3">PROFILE COMPLETE</div>
-              <div className="font-body text-lg text-inkMuted mb-8">Your agent is ready to work.</div>
+            <div className="rounded-2xl p-8 py-20 text-center"
+              style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.07)", boxShadow: "0 0 60px rgba(255,90,31,0.06)" }}>
+              <CheckCircle2 className="size-24 text-[#FF5A1F] mx-auto mb-6 transition-transform duration-700 ease-out scale-100" />
+              <div className="font-mono font-bold text-4xl uppercase text-white mb-3">PROFILE COMPLETE</div>
+              <div className="font-mono text-base text-white/40 mb-8">Your agent is ready to work.</div>
               <div className="flex items-center justify-center gap-4">
-                <Button size="lg" onClick={() => navigate("/dashboard")} className="bg-accent text-white font-display font-700 uppercase tracking-wide hover:bg-accentDark active:scale-95 text-base">
-                  GO TO DASHBOARD <ArrowRight size={16} className="ml-2" />
-                </Button>
-                <Button variant="outline" size="lg" onClick={() => setCurrentStep(1)} className="font-display font-700 uppercase tracking-wide text-base">
+                <button onClick={() => navigate("/dashboard")}
+                  className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wide text-white rounded-xl px-8 h-12 transition-all hover:opacity-90"
+                  style={{ background: "linear-gradient(135deg, #FF5A1F, #ff8a5c)", boxShadow: "0 0 24px rgba(255,90,31,0.3)" }}>
+                  GO TO DASHBOARD <ArrowRight size={16} />
+                </button>
+                <button onClick={() => setCurrentStep(1)}
+                  className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wide text-white/60 rounded-xl px-8 h-12 hover:text-white/90 transition-colors"
+                  style={{ border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
                   EDIT PROFILE
-                </Button>
+                </button>
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-ink/10 bg-surface p-8 shadow-sm">
+            <div className="rounded-2xl p-8"
+              style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.07)", boxShadow: "0 0 40px rgba(255,90,31,0.04)" }}>
               
               {currentStep === 1 && (
                 <div>
-                  <div className="font-mono text-xs text-accent uppercase tracking-widest mb-4">
+                  <div className="font-mono text-[10px] text-[#FF5A1F] uppercase tracking-widest mb-4">
                     // STEP 1 OF 4 — WHO ARE YOU
                   </div>
-                  <h2 className="font-display font-900 text-3xl uppercase text-ink mb-2">
+                  <h2 className="font-mono font-bold text-3xl uppercase text-white mb-2">
                     TELL US WHO YOU ARE
                   </h2>
-                  <p className="font-body text-sm text-inkMuted mb-8">
+                  <p className="font-mono text-sm text-white/40 mb-8">
                     Your basic details help ApplyOS represent you on every application.
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="col-span-1 md:col-span-2">
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">FULL NAME *</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">FULL NAME *</label>
                       <input 
                         type="text" 
                         placeholder="e.g. Jyothiraditya Mamidala"
@@ -340,7 +352,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">COLLEGE *</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">COLLEGE *</label>
                       <input 
                         type="text" 
                         placeholder="CMR Engineering College"
@@ -360,7 +372,7 @@ export default function ProfileSetup() {
                     </div>
                     
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">DEGREE & BRANCH *</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">DEGREE & BRANCH *</label>
                       <input 
                         type="text" 
                         placeholder="BTech Information Technology"
@@ -380,7 +392,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">GRADUATION YEAR *</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">GRADUATION YEAR *</label>
                       <select 
                         className={`w-full rounded-lg border bg-bg px-4 h-11 font-body text-sm text-ink focus:outline-none transition-all duration-200 ${errors.graduationYear ? 'border-red-400 focus:border-red-400 focus:ring-red-100' : 'border-ink/15 focus:border-accent focus:ring-2 focus:ring-accent/10'}`}
                         value={profileData.graduationYear}
@@ -405,7 +417,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">CGPA</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">CGPA</label>
                       <input 
                         type="text" 
                         placeholder="8.8"
@@ -416,9 +428,9 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">PHONE</label>
-                      <input 
-                        type="tel" 
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">PHONE</label>
+                      <input
+                        type="tel"
                         placeholder="+91 XXXXX XXXXX"
                         className="w-full rounded-lg border border-ink/15 bg-bg px-4 h-11 font-body text-sm text-ink placeholder:text-inkMuted/40 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
                         value={profileData.phone}
@@ -427,7 +439,18 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">CITY *</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">EMAIL *</label>
+                      <input
+                        type="email"
+                        placeholder="you@example.com"
+                        className="w-full rounded-lg border border-ink/15 bg-bg px-4 h-11 font-body text-sm text-ink placeholder:text-inkMuted/40 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
+                        value={profileData.email}
+                        onChange={e => setProfileData(p => ({ ...p, email: e.target.value }))}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">CITY *</label>
                       <input 
                         type="text" 
                         placeholder="Hyderabad"
@@ -447,7 +470,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div className="col-span-1 md:col-span-2">
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">LINKEDIN</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">LINKEDIN</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-inkMuted">
                           <ExternalLink size={16} />
@@ -463,7 +486,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">GITHUB</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">GITHUB</label>
                       <input 
                         type="url" 
                         placeholder="github.com/yourusername"
@@ -474,7 +497,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">PORTFOLIO</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">PORTFOLIO</label>
                       <input 
                         type="url" 
                         placeholder="yourportfolio.com (optional)"
@@ -489,15 +512,15 @@ export default function ProfileSetup() {
 
               {currentStep === 2 && (
                 <div>
-                  <div className="font-mono text-xs text-accent uppercase tracking-widest mb-4">
+                  <div className="font-mono text-[10px] text-[#FF5A1F] uppercase tracking-widest mb-4">
                     // STEP 2 OF 4 — WHAT YOU KNOW
                   </div>
-                  <h2 className="font-display font-900 text-3xl uppercase text-ink mb-8">
+                  <h2 className="font-mono font-bold text-3xl uppercase text-white mb-8">
                     SKILLS & EXPERIENCE
                   </h2>
                   
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">YOUR SKILLS *</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">YOUR SKILLS *</label>
                     <p className="font-body text-xs text-inkMuted mb-2">Type a skill and press Enter or , to add</p>
                     
                     <div className={`min-h-[48px] flex flex-wrap gap-2 mb-3 rounded-lg border bg-bg p-2 transition-all duration-200 ${errors.skills ? 'border-red-400 focus-within:border-red-400 focus-within:ring-red-100' : 'border-transparent focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/10'}`}>
@@ -555,7 +578,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-3">EXPERIENCE LEVEL *</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-3">EXPERIENCE LEVEL *</label>
                     <div className="grid grid-cols-2 gap-3">
                       {["Fresher", "Intern Experience", "Part-time / Freelance", "Full-time Experience"].map(level => {
                         const isSelected = profileData.experienceLevel === level;
@@ -590,7 +613,7 @@ export default function ProfileSetup() {
 
                   {profileData.experienceLevel && profileData.experienceLevel !== "Fresher" && (
                      <div className="mb-8">
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1.5">DESCRIBE YOUR EXPERIENCE</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1.5">DESCRIBE YOUR EXPERIENCE</label>
                        <textarea 
                         className="w-full rounded-lg border border-ink/15 bg-bg p-4 min-h-[90px] resize-none font-body text-sm text-ink placeholder:text-inkMuted/40 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
                         placeholder="e.g. Python Developer Intern at Codsoft — built automation scripts for 2 months"
@@ -601,7 +624,7 @@ export default function ProfileSetup() {
                   )}
 
                   <div>
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">CERTIFICATIONS</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">CERTIFICATIONS</label>
                     <p className="font-body text-xs text-inkMuted mb-2">Type certification and press Enter</p>
                     
                     <div className="min-h-[48px] flex flex-wrap gap-2 mb-3">
@@ -646,10 +669,10 @@ export default function ProfileSetup() {
 
               {currentStep === 3 && (
                 <div>
-                  <div className="font-mono text-xs text-accent uppercase tracking-widest mb-4">
+                  <div className="font-mono text-[10px] text-[#FF5A1F] uppercase tracking-widest mb-4">
                     // STEP 3 OF 4 — WHAT YOU WANT
                   </div>
-                  <h2 className="font-display font-900 text-3xl uppercase text-ink mb-6">
+                  <h2 className="font-mono font-bold text-3xl uppercase text-white mb-6">
                     JOB PREFERENCES
                   </h2>
 
@@ -661,7 +684,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">TARGET ROLES *</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">TARGET ROLES *</label>
                     <p className="font-body text-xs text-inkMuted mb-2">Type a role and press Enter</p>
                     
                     <div className={`min-h-[48px] flex flex-wrap gap-2 mb-3 rounded-lg border bg-bg p-2 transition-all duration-200 ${errors.targetRoles ? 'border-red-400 focus-within:border-red-400 focus-within:ring-red-100' : 'border-transparent focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/10'}`}>
@@ -719,7 +742,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-3">JOB TYPE *</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-3">JOB TYPE *</label>
                     <div className={`flex flex-wrap gap-2 p-2 rounded-lg border ${errors.jobTypes ? 'border-red-400 bg-red-50/50' : 'border-transparent'}`}>
                       {["Internship", "Full-time", "Part-time", "Remote", "Hybrid", "On-site"].map(type => (
                         <div 
@@ -730,9 +753,12 @@ export default function ProfileSetup() {
                           }}
                           className={`rounded-full px-4 py-2 font-mono text-xs transition-all cursor-pointer ${
                             profileData.jobTypes.includes(type)
-                            ? "bg-ink text-bg border border-ink"
-                            : "border border-ink/15 bg-bg text-inkMuted hover:border-ink/30"
+                            ? "text-white"
+                            : "text-white/40 hover:text-white/70"
                           }`}
+                          style={profileData.jobTypes.includes(type)
+                            ? { background: "rgba(255,90,31,0.15)", border: "1px solid rgba(255,90,31,0.4)" }
+                            : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)" }}
                         >
                           {type}
                         </div>
@@ -747,7 +773,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">PREFERRED LOCATIONS</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">PREFERRED LOCATIONS</label>
                     <p className="font-body text-xs text-inkMuted mb-2">Type a city and press Enter</p>
                     
                     <div className="min-h-[48px] flex flex-wrap gap-2 mb-3">
@@ -790,7 +816,7 @@ export default function ProfileSetup() {
 
                   <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-2">MINIMUM STIPEND / SALARY</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-2">MINIMUM STIPEND / SALARY</label>
                       <div className="font-display font-900 text-2xl text-accent mb-3">
                         ₹{profileData.minStipend.toLocaleString('en-IN')} / month
                       </div>
@@ -810,7 +836,7 @@ export default function ProfileSetup() {
                     </div>
                     
                     <div>
-                      <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-2">DAILY APPLICATION CAP</label>
+                      <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-2">DAILY APPLICATION CAP</label>
                       <div className="font-display font-900 text-2xl text-ink mb-3">
                         {profileData.dailyCap} jobs / day
                       </div>
@@ -826,7 +852,7 @@ export default function ProfileSetup() {
                     </div>
 
                     <div className="col-span-1 md:col-span-2">
-                       <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-2">FIT SCORE THRESHOLD</label>
+                       <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-2">FIT SCORE THRESHOLD</label>
                        <div className="font-display font-900 text-2xl text-ink mb-3">
                         {profileData.fitThreshold}+ / 100
                        </div>
@@ -843,7 +869,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">
                       PLATFORM LOGIN SESSIONS
                     </label>
                     <p className="font-body text-xs text-inkMuted mb-4">
@@ -913,7 +939,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div>
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">BLACKLISTED COMPANIES (OPTIONAL)</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">BLACKLISTED COMPANIES (OPTIONAL)</label>
                     <p className="font-body text-xs text-inkMuted mb-2">Companies you never want to apply to</p>
                     
                     <div className="min-h-[48px] flex flex-wrap gap-2 mb-3">
@@ -939,30 +965,30 @@ export default function ProfileSetup() {
 
               {currentStep === 4 && (
                 <div>
-                  <div className="font-mono text-xs text-accent uppercase tracking-widest mb-4">
+                  <div className="font-mono text-[10px] text-[#FF5A1F] uppercase tracking-widest mb-4">
                     // STEP 4 OF 4 — YOUR PROOF OF WORK
                   </div>
-                  <h2 className="font-display font-900 text-3xl uppercase text-ink mb-8">
+                  <h2 className="font-mono font-bold text-3xl uppercase text-white mb-8">
                     RESUME & PROJECTS
                   </h2>
 
                   <div className="mb-8">
                     {profileData.resumeFile ? (
                       /* New file selected this session */
-                      <div className="border-2 border-green-300 bg-green-50/50 rounded-2xl p-6 space-y-3">
+                      <div className="rounded-2xl p-6 space-y-3" style={{ background: "rgba(52,211,153,0.05)", border: "1px solid rgba(52,211,153,0.2)" }}>
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-4">
                             <CheckCircle2 className="size-10 text-green-600" />
-                            <div className="font-mono text-sm text-ink">{profileData.resumeFile.name}</div>
+                            <div className="font-mono text-sm text-white/80">{profileData.resumeFile.name}</div>
                           </div>
-                          <Button variant="ghost" size="sm" onClick={() => {
+                          <button className="font-mono text-xs text-white/40 hover:text-white/70 transition-colors px-3 py-1.5 rounded-lg" style={{ border: "1px solid rgba(255,255,255,0.1)" }} onClick={() => {
                             setProfileData(p => ({ ...p, resumeFile: null }));
                             setStoredResumeName(null);
                             localStorage.removeItem("applyos_resume_name");
                             setParseResult(null);
                           }}>
                             Replace
-                          </Button>
+                          </button>
                         </div>
                         {/* Parse Resume button */}
                         <button
@@ -984,7 +1010,7 @@ export default function ProfileSetup() {
                       </div>
                     ) : storedResumeName ? (
                       /* Resume uploaded in a previous session — no need to re-upload */
-                      <div className="border-2 border-accent/30 bg-accent/5 rounded-2xl p-6 space-y-3">
+                      <div className="rounded-2xl p-6 space-y-3" style={{ background: "rgba(255,90,31,0.05)", border: "1px solid rgba(255,90,31,0.2)" }}>
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-4">
                             <CheckCircle2 className="size-10 text-accent" />
@@ -993,7 +1019,7 @@ export default function ProfileSetup() {
                               <div className="font-body text-xs text-inkMuted mt-0.5">Resume already on file — no need to re-upload</div>
                             </div>
                           </div>
-                          <Button variant="ghost" size="sm" onClick={() => {
+                          <button className="font-mono text-xs text-white/40 hover:text-white/70 transition-colors px-3 py-1.5 rounded-lg" style={{ border: "1px solid rgba(255,255,255,0.1)" }} onClick={() => {
                             setProfileData(p => ({ ...p, resumeFile: null }));
                             setStoredResumeName(null);
                             localStorage.removeItem("applyos_resume_name");
@@ -1001,19 +1027,20 @@ export default function ProfileSetup() {
                             setTimeout(() => fileInputRef.current?.click(), 50);
                           }}>
                             Replace Resume
-                          </Button>
+                          </button>
                         </div>
                       </div>
                     ) : (
                       /* No resume yet — show upload zone */
                       <div
                         onClick={() => fileInputRef.current?.click()}
-                        className={`border-2 border-dashed rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer transition-all ${errors.resumeFile ? 'border-red-400 bg-red-50 hover:bg-red-50' : 'border-ink/20 hover:border-accent/40 hover:bg-accent/3'}`}
+                        className={`border-2 border-dashed rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer transition-all ${errors.resumeFile ? 'border-red-500/50' : 'hover:border-[#FF5A1F]/40'}`}
+                        style={{ background: errors.resumeFile ? "rgba(239,68,68,0.05)" : "rgba(255,255,255,0.02)", borderColor: errors.resumeFile ? "rgba(239,68,68,0.4)" : "rgba(255,255,255,0.1)" }}
                       >
-                        <Upload className={`size-16 mb-2 ${errors.resumeFile ? 'text-red-400 opacity-80' : 'text-inkMuted opacity-50'}`} />
-                        <div className="font-display font-700 text-base uppercase text-ink text-center">DRAG YOUR RESUME HERE</div>
-                        <div className="font-body text-sm text-inkMuted text-center">or click to browse</div>
-                        <div className="font-mono text-xs text-inkMuted/50 text-center">PDF · DOCX · TXT · Max 6MB</div>
+                        <Upload className={`size-16 mb-2 ${errors.resumeFile ? 'text-rose-400' : 'text-white/20'}`} />
+                        <div className="font-mono font-bold text-base uppercase text-white/70 text-center">DRAG YOUR RESUME HERE</div>
+                        <div className="font-mono text-sm text-white/30 text-center">or click to browse</div>
+                        <div className="font-mono text-xs text-white/20 text-center">PDF · DOCX · TXT · Max 6MB</div>
                       </div>
                     )}
                     <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
@@ -1026,7 +1053,7 @@ export default function ProfileSetup() {
                   </div>
 
                   <div className="mb-8">
-                    <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">RESUME SUMMARY</label>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">RESUME SUMMARY</label>
                     <p className="font-body text-xs text-inkMuted mb-3">ApplyOS uses this to write cover letters that sound like you. Be honest and specific.</p>
                     <textarea 
                       className="w-full rounded-lg border border-ink/15 bg-bg p-4 min-h-[120px] resize-none font-body text-sm text-ink placeholder:text-inkMuted/40 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
@@ -1040,11 +1067,11 @@ export default function ProfileSetup() {
                   </div>
 
                   <div>
-                     <label className="block font-display font-700 text-sm uppercase tracking-wide text-ink mb-1">YOUR PROJECTS</label>
+                     <label className="block font-mono text-[10px] uppercase tracking-widest text-white/40 mb-1">YOUR PROJECTS</label>
                      <p className="font-body text-xs text-inkMuted mb-3">Add up to 5 projects. Shown in your applications.</p>
 
                      {profileData.projects.map((project, index) => (
-                       <div key={index} className="border border-ink/10 rounded-xl p-5 bg-bg relative mb-3">
+                       <div key={index} className="rounded-xl p-5 relative mb-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                          <Trash2 
                            className="absolute top-3 right-3 size-4 text-inkMuted/40 hover:text-red-500 cursor-pointer transition-colors"
                            onClick={() => setProfileData(p => ({ ...p, projects: p.projects.filter((_, i) => i !== index) }))}
@@ -1055,7 +1082,7 @@ export default function ProfileSetup() {
                              <input 
                                type="text" 
                                placeholder="e.g. CareerOS"
-                               className="w-full rounded-lg border border-ink/15 bg-white px-4 h-11 font-body text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
+                               className="w-full rounded-lg px-4 h-11 font-mono text-sm text-white/80 focus:outline-none placeholder:text-white/20 transition-all duration-200" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                                value={project.name}
                                onChange={e => {
                                  const newP = [...profileData.projects];
@@ -1068,7 +1095,7 @@ export default function ProfileSetup() {
                              <input 
                                type="text" 
                                placeholder="React, Python, TinyFish API, Gemini"
-                               className="w-full rounded-lg border border-ink/15 bg-white px-4 h-11 font-body text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
+                               className="w-full rounded-lg px-4 h-11 font-mono text-sm text-white/80 focus:outline-none placeholder:text-white/20 transition-all duration-200" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                                value={project.techStack}
                                onChange={e => {
                                  const newP = [...profileData.projects];
@@ -1081,7 +1108,7 @@ export default function ProfileSetup() {
                              <input 
                                type="text" 
                                placeholder="What does it do in one sentence"
-                               className="w-full rounded-lg border border-ink/15 bg-white px-4 h-11 font-body text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
+                               className="w-full rounded-lg px-4 h-11 font-mono text-sm text-white/80 focus:outline-none placeholder:text-white/20 transition-all duration-200" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                                value={project.description}
                                onChange={e => {
                                  const newP = [...profileData.projects];
@@ -1094,7 +1121,7 @@ export default function ProfileSetup() {
                              <input 
                                type="url" 
                                placeholder="github.com/... or live demo"
-                               className="w-full rounded-lg border border-ink/15 bg-white px-4 h-11 font-body text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 transition-all duration-200"
+                               className="w-full rounded-lg px-4 h-11 font-mono text-sm text-white/80 focus:outline-none placeholder:text-white/20 transition-all duration-200" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                                value={project.url}
                                onChange={e => {
                                  const newP = [...profileData.projects];
@@ -1108,39 +1135,44 @@ export default function ProfileSetup() {
                      ))}
                      
                      {profileData.projects.length < 5 && (
-                       <Button 
-                         variant="outline" 
-                         className="w-full mt-2 font-display font-700 tracking-wide uppercase"
+                       <button
+                         className="w-full mt-2 h-10 font-mono text-xs uppercase tracking-wide text-[#FF5A1F] rounded-xl flex items-center justify-center gap-2 hover:bg-[#FF5A1F]/10 transition-colors"
+                         style={{ border: "1px solid rgba(255,90,31,0.25)" }}
                          onClick={() => setProfileData(p => ({ ...p, projects: [...p.projects, { name: '', techStack: '', description: '', url: '' }] }))}
                        >
-                         <Plus size={16} className="mr-2" /> ADD PROJECT
-                       </Button>
+                         <Plus size={14} /> ADD PROJECT
+                       </button>
                      )}
                   </div>
                 </div>
               )}
 
               {/* Navigation Footer */}
-              <div className="border-t border-ink/10 pt-6 mt-8 flex items-center justify-between">
+              <div className="pt-6 mt-8 flex items-center justify-between" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
                 <div>
                   {currentStep > 1 ? (
-                    <Button variant="outline" className="font-display font-700 tracking-wide" onClick={handleBack}>
-                      <ArrowLeft size={16} className="mr-2" />
-                      BACK
-                    </Button>
+                    <button onClick={handleBack}
+                      className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-white/40 hover:text-white/70 rounded-xl px-5 h-10 transition-colors"
+                      style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.03)" }}>
+                      <ArrowLeft size={14} /> BACK
+                    </button>
                   ) : (
                     <div />
                   )}
                 </div>
-                
+
                 {currentStep < 4 ? (
-                  <Button className="bg-ink hover:bg-ink/80 text-white font-display font-700 tracking-wide px-8" onClick={handleNext}>
-                    CONTINUE <ArrowRight size={16} className="ml-2" />
-                  </Button>
+                  <button onClick={handleNext}
+                    className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wide text-white rounded-xl px-8 h-10 transition-all hover:opacity-90"
+                    style={{ background: "linear-gradient(135deg, #FF5A1F, #ff8a5c)", boxShadow: "0 0 20px rgba(255,90,31,0.25)" }}>
+                    CONTINUE <ArrowRight size={14} />
+                  </button>
                 ) : (
-                  <Button className="bg-accent hover:bg-accentDark text-white font-display font-700 tracking-wide px-8" onClick={handleComplete} disabled={isSaving}>
-                    {isSaving ? <><Loader2 size={16} className="mr-2 animate-spin" />SAVING...</> : <>COMPLETE PROFILE <CheckCircle2 size={16} className="ml-2" /></>}
-                  </Button>
+                  <button onClick={handleComplete} disabled={isSaving}
+                    className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wide text-white rounded-xl px-8 h-10 transition-all hover:opacity-90 disabled:opacity-50"
+                    style={{ background: "linear-gradient(135deg, #FF5A1F, #ff8a5c)", boxShadow: "0 0 20px rgba(255,90,31,0.25)" }}>
+                    {isSaving ? <><Loader2 size={14} className="animate-spin" />SAVING...</> : <>COMPLETE PROFILE <CheckCircle2 size={14} /></>}
+                  </button>
                 )}
               </div>
 
@@ -1152,14 +1184,14 @@ export default function ProfileSetup() {
 
       {/* Vault PIN Modal */}
       {vaultPinModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-ink/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="rounded-2xl p-6 max-w-sm w-full" style={{ background: "#0e0e10", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 0 60px rgba(0,0,0,0.6)" }}>
             <div className="flex items-center gap-2 mb-1">
-              <Lock size={16} className="text-accent" />
-              <h3 className="font-display font-700 text-sm uppercase tracking-wide text-ink">Set Vault PIN</h3>
+              <Lock size={16} className="text-[#FF5A1F]" />
+              <h3 className="font-mono text-sm font-bold uppercase tracking-wide text-white">Set Vault PIN</h3>
             </div>
-            <p className="font-body text-xs text-inkMuted mb-5">
-              Your platform credentials will be encrypted with <span className="font-mono text-ink">AES-256-GCM</span>.
+            <p className="font-mono text-xs text-white/40 mb-5">
+              Your platform credentials will be encrypted with <span className="text-white/70">AES-256-GCM</span>.
               Set a 4–8 digit PIN — only you can unlock them.
             </p>
             <div className="space-y-3 mb-4">
@@ -1168,7 +1200,8 @@ export default function ProfileSetup() {
                 inputMode="numeric"
                 maxLength={8}
                 placeholder="Enter PIN (4–8 digits)"
-                className="w-full rounded-lg border border-ink/15 bg-bg px-4 h-11 font-mono text-base text-ink text-center tracking-[0.4em] focus:outline-none focus:border-accent transition-all"
+                className="w-full rounded-lg px-4 h-11 font-mono text-base text-white/80 text-center tracking-[0.4em] focus:outline-none placeholder:text-white/20 transition-all"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
                 value={vaultPin}
                 onChange={e => { setVaultPin(e.target.value.replace(/\D/g, "")); setVaultPinError(""); }}
               />
@@ -1177,27 +1210,31 @@ export default function ProfileSetup() {
                 inputMode="numeric"
                 maxLength={8}
                 placeholder="Confirm PIN"
-                className="w-full rounded-lg border border-ink/15 bg-bg px-4 h-11 font-mono text-base text-ink text-center tracking-[0.4em] focus:outline-none focus:border-accent transition-all"
+                className="w-full rounded-lg px-4 h-11 font-mono text-base text-white/80 text-center tracking-[0.4em] focus:outline-none placeholder:text-white/20 transition-all"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
                 value={vaultPinConfirm}
                 onChange={e => { setVaultPinConfirm(e.target.value.replace(/\D/g, "")); setVaultPinError(""); }}
               />
               {vaultPinError && (
-                <p className="font-mono text-xs text-red-500 flex items-center gap-1">
+                <p className="font-mono text-xs text-rose-400 flex items-center gap-1">
                   <AlertCircle size={11} /> {vaultPinError}
                 </p>
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1 h-10 text-xs font-display uppercase" onClick={() => setVaultPinModal(false)}>
+              <button className="flex-1 h-10 font-mono text-xs uppercase text-white/50 hover:text-white/80 rounded-xl transition-colors"
+                style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.03)" }}
+                onClick={() => setVaultPinModal(false)}>
                 Cancel
-              </Button>
-              <Button
-                className="flex-1 h-10 text-xs font-display uppercase bg-accent hover:bg-accentDark"
+              </button>
+              <button
+                className="flex-1 h-10 font-mono text-xs uppercase font-bold text-white rounded-xl flex items-center justify-center gap-1.5 transition-all hover:opacity-90 disabled:opacity-40"
+                style={{ background: "linear-gradient(135deg, #FF5A1F, #ff8a5c)", boxShadow: "0 0 16px rgba(255,90,31,0.25)" }}
                 onClick={handlePinConfirm}
                 disabled={vaultPin.length < 4}
               >
-                <Lock size={12} className="mr-1.5" /> Encrypt & Save
-              </Button>
+                <Lock size={12} /> Encrypt & Save
+              </button>
             </div>
           </div>
         </div>

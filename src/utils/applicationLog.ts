@@ -19,6 +19,8 @@ export interface LogEntry {
   status: "saved" | "applied"
   timestamp: string   // ISO 8601
   platform?: string
+  outcome?: "interview" | "offer" | "rejected" | "ghosted" | "no_response"
+  outcome_logged_at?: string
 }
 
 const KEY = "applyos_application_log"
@@ -38,7 +40,13 @@ function saveLog(entries: LogEntry[]): void {
     const trimmed = entries.slice(-MAX_ENTRIES)
     localStorage.setItem(KEY, JSON.stringify(trimmed))
   } catch {
-    // Silently ignore storage errors (quota exceeded, etc.)
+    // localStorage quota exceeded — data is device-specific and may be lost.
+    // NOTE: This history is stored only in this browser. Clearing browser data,
+    // switching devices, or incognito mode will lose all job history.
+    console.warn(
+      "[ApplyOS] Could not save job history — localStorage quota exceeded. " +
+      "Your application history is stored only in this browser and will be lost if you clear browser data."
+    )
   }
 }
 

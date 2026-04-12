@@ -106,7 +106,11 @@ def _run_scheduled_job():
                 profile=profile_raw,
             )
 
-        asyncio.run(_async_run())
+        loop = asyncio.new_event_loop()
+        try:
+            loop.run_until_complete(_async_run())
+        finally:
+            loop.close()
 
         # Retrieve results from the session
         state = app_main.get_session(run_id)

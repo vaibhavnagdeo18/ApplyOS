@@ -1,8 +1,15 @@
 import logging
-from fastapi import APIRouter, HTTPException
+import threading
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+from middleware.auth import get_current_user
 from services.gemini_scorer import score_job
+
+# In-memory store for user-edited cover letters: (user_id, job_url) → full text
+# Survives within a server session; frontend localStorage is the durable store.
+_edited_cover_letters: dict[tuple, str] = {}
+_cl_lock = threading.Lock()
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -12,7 +19,7 @@ class ScoreRequest(BaseModel):
     profile: Dict[str, Any]
 
 @router.post("/score-jobs")
-async def score_jobs_endpoint(request: ScoreRequest):
+async def score_jobs_endpoint(request: ScoreRequest, user_id: str = Depends(get_current_user)):
     scored_jobs = []
     apply_count = 0
     flag_count = 0
@@ -57,7 +64,7 @@ class CoverLetterRequest(BaseModel):
 
 
 @router.post("/generate-cover-letter")
-async def generate_cover_letter_endpoint(request: CoverLetterRequest):
+async def generate_cover_letter_endpoint(request: CoverLetterRequest, user_id: str = Depends(get_current_user)):
     """Generate a personalized cover letter for a single job listing."""
     from llm import generate_cover_letter
     try:
@@ -76,7 +83,7 @@ class RecruiterOutreachRequest(BaseModel):
 
 
 @router.post("/recruiter-outreach")
-async def recruiter_outreach_endpoint(request: RecruiterOutreachRequest):
+async def recruiter_outreach_endpoint(request: RecruiterOutreachRequest, user_id: str = Depends(get_current_user)):
     """Generate personalized LinkedIn recruiter outreach messages for a job."""
     from llm import generate_recruiter_outreach
     try:
@@ -95,13 +102,58 @@ async def recruiter_outreach_endpoint(request: RecruiterOutreachRequest):
         raise HTTPException(status_code=500, detail=f"Failed to generate outreach: {str(e)}")
 
 
+class CoverLetterPatchRequest(BaseModel):
+    job_url: str
+    cover_letter: str
+
+
+@router.patch("/runs/{run_id}/cover-letter")
+async def patch_cover_letter(
+    run_id: str,
+    request: CoverLetterPatchRequest,
+    user_id: str = Depends(get_current_user),
+):
+    """
+    Persist a user-edited cover letter back to the agent session and to the
+    in-memory edited-letters store. Non-fatal if the session has expired.
+    """
+    from main import get_session
+
+    # 1. Update the job in the live session (so re-polls see the edited preview)
+    state = get_session(run_id)
+    if state.get("status") != "not_found":
+        for job in state.get("jobs", []):
+            if job.get("url") == request.job_url:
+                job["cover_letter_preview"] = request.cover_letter[:80]
+                job["cover_letter_full"] = request.cover_letter
+                break
+
+    # 2. Store in per-user dict for cross-session retrieval
+    key = (user_id, request.job_url)
+    with _cl_lock:
+        _edited_cover_letters[key] = request.cover_letter
+
+    return {"success": True}
+
+
+@router.get("/cover-letters")
+async def get_edited_cover_letters(user_id: str = Depends(get_current_user)):
+    """Return all user-edited cover letters keyed by job_url."""
+    with _cl_lock:
+        return {
+            url: text
+            for (uid, url), text in _edited_cover_letters.items()
+            if uid == user_id
+        }
+
+
 class ResumeTailorRequest(BaseModel):
     job: Dict[str, Any]
     profile: Dict[str, Any]
 
 
 @router.post("/tailor-resume")
-async def tailor_resume_endpoint(request: ResumeTailorRequest):
+async def tailor_resume_endpoint(request: ResumeTailorRequest, user_id: str = Depends(get_current_user)):
     """Get specific resume tailoring suggestions for a job listing."""
     from llm import tailor_resume_for_job
     try:

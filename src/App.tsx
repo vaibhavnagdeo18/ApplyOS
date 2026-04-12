@@ -1,45 +1,82 @@
-import { Routes, Route } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { Routes, Route, Navigate, useLocation } from "react-router-dom"
 import { Navbar } from "@/components/sections/Navbar"
-import { Hero } from "@/components/sections/Hero"
-import { AgentStatement } from "@/components/sections/AgentStatement"
-import { Problem } from "@/components/sections/Problem"
-import { HowItWorks } from "@/components/sections/HowItWorks"
-import { Features } from "@/components/sections/Features"
-import { ProductMockup } from "@/components/sections/ProductMockup"
-import { TechStack } from "@/components/sections/TechStack"
-import { Comparison } from "@/components/sections/Comparison"
-import { CTASection } from "@/components/sections/CTASection"
-import { Footer } from "@/components/sections/Footer"
+import HeroSection from "@/components/landing/HeroSection"
+import Stats from "@/components/landing/Stats"
+import LandingHowItWorks from "@/components/landing/LandingHowItWorks"
+import LandingFeatures from "@/components/landing/BounceCardFeatures"
+import ProductPreview from "@/components/landing/ProductPreview"
+import Testimonials from "@/components/landing/Testimonials"
+import { MotionFooter } from "@/components/landing/MotionFooter"
 import ProfileSetup from "@/pages/ProfileSetup"
 import { Dashboard } from "@/pages/Dashboard"
 import { Applications } from "@/pages/Applications"
+import { FlaggedJobs } from "@/pages/FlaggedJobs"
+import Onboarding from "@/pages/Onboarding"
+import AdminDashboard from "@/pages/AdminDashboard"
+import BootcampPartner from "@/pages/BootcampPartner"
+import Upgrade from "@/pages/Upgrade"
+import SignIn from "@/pages/SignIn"
+import { auth, onAuthStateChanged, type User } from "@/utils/firebase"
 
 function LandingPage() {
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="relative w-full min-h-screen bg-[#050505] text-gray-100 font-inter overflow-x-hidden">
       <Navbar />
-      <Hero />
-      <AgentStatement />
-      <Problem />
-      <HowItWorks />
-      <Features />
-      <ProductMockup />
-      <TechStack />
-      <Comparison />
-      <CTASection />
-      <Footer />
+      <main className="relative z-10 w-full min-h-screen bg-bg-dark rounded-b-[40px] border-b border-white/10 shadow-2xl pb-24">
+        <HeroSection />
+        <Stats />
+        <LandingHowItWorks />
+        <LandingFeatures />
+        <ProductPreview />
+        <Testimonials />
+      </main>
+      <MotionFooter />
     </div>
   )
+}
+
+/** Wraps protected routes — redirects to /signin if not authenticated. */
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const location = useLocation()
+  const [user, setUser] = useState<User | null | "loading">("loading")
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (u) => setUser(u))
+  }, [])
+
+  if (user === "loading") {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <div className="w-5 h-5 border-2 border-[#FF5A1F] border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/signin" state={{ from: location.pathname }} replace />
+  }
+
+  return <>{children}</>
 }
 
 export default function App() {
   return (
     <Routes>
+      {/* Public */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/profile/setup" element={<ProfileSetup />} />
-<Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/agent" element={<Dashboard />} />
-      <Route path="/applications" element={<Applications />} />
+      <Route path="/signin" element={<SignIn />} />
+      <Route path="/b2b" element={<BootcampPartner />} />
+
+{/* Protected */}
+      <Route path="/profile/setup" element={<ProtectedRoute><ProfileSetup /></ProtectedRoute>} />
+      <Route path="/dashboard"     element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/agent"         element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/applications"  element={<ProtectedRoute><Applications /></ProtectedRoute>} />
+      <Route path="/flagged"       element={<ProtectedRoute><FlaggedJobs /></ProtectedRoute>} />
+      <Route path="/onboarding"    element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+      <Route path="/upgrade"       element={<ProtectedRoute><Upgrade /></ProtectedRoute>} />
+      <Route path="/admin"         element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
     </Routes>
   )
 }

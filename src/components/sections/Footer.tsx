@@ -7,12 +7,9 @@ export function Footer() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-7 h-7 bg-accent rounded flex items-center justify-center">
-                <span className="font-display font-900 text-white text-xs">AO</span>
-              </div>
-              <span className="font-display font-700 text-xl uppercase tracking-wider text-bg">
-                Apply<span className="text-accent">OS</span>
+            <div className="flex items-center gap-0 mb-4">
+              <span className="font-bold text-xl tracking-wider text-white">
+                ApplyOS<span className="text-[#FF5A1F]">.</span>
               </span>
             </div>
             <p className="font-body text-xs text-bg/40 max-w-xs leading-relaxed">

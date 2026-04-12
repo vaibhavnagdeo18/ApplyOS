@@ -1,6 +1,8 @@
 import io
+import os
 import logging
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from middleware.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -69,4 +71,48 @@ async def parse_resume(file: UploadFile = File(...)):
     return {
         "profile": profile,
         "chars_extracted": len(text),
+    }
+
+
+@router.post("/upload-resume")
+async def upload_resume(
+    file: UploadFile = File(...),
+    user_id: str = Depends(get_current_user),
+):
+    """
+    Save the raw resume file for later use by TinyFish (auto-fill forms).
+    Stored as {user_id}_resume.{ext} to prevent user cross-contamination.
+    Returns the saved path.
+    """
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided.")
+
+    file_bytes = await file.read()
+    if len(file_bytes) > 6 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large. Max 6 MB.")
+
+    fname = (file.filename or "resume").lower()
+    if fname.endswith(".pdf"):
+        ext = "pdf"
+    elif fname.endswith(".docx"):
+        ext = "docx"
+    elif fname.endswith(".txt"):
+        ext = "txt"
+    else:
+        raise HTTPException(status_code=400, detail="Unsupported file type. Upload PDF, DOCX, or TXT.")
+
+    # Scope to user_id so concurrent users never overwrite each other
+    safe_uid = user_id.replace("/", "_").replace("..", "_")
+    save_dir = os.getenv("RESUME_UPLOAD_DIR", "/tmp/applyos_resumes")
+    os.makedirs(save_dir, exist_ok=True)
+    save_path = os.path.join(save_dir, f"{safe_uid}_resume.{ext}")
+
+    with open(save_path, "wb") as f:
+        f.write(file_bytes)
+
+    logger.info(f"Resume saved: {save_path} ({len(file_bytes)} bytes) for user={user_id}")
+    return {
+        "saved_path": save_path,
+        "filename":   f"{safe_uid}_resume.{ext}",
+        "size_bytes": len(file_bytes),
     }
